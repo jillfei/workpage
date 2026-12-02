@@ -258,8 +258,15 @@ input,textarea{font-family:inherit}
 .sheet.bound .bind-success{display:flex}
 .bind-success svg{width:52px;height:52px}
 .bind-success span{margin-top:10px;font-size:15px;font-weight:500;color:var(--text-2)}
-.bind-back{margin-top:24px;background:#e5e6e8;color:#3d424a;border-radius:8px;padding:8px 22px;font-size:14px}
-.bind-back:active{background:#d9dce0}
+.bind-back{margin-top:24px;display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-deep) 100%);color:#fff;
+  border-radius:22px;padding:11px 30px;font-size:14px;font-weight:600;letter-spacing:.5px;
+  box-shadow:0 8px 20px rgba(37,99,235,.32);transition:box-shadow .18s ease,transform .12s ease,filter .18s ease}
+.bind-back::before{content:"";width:17px;height:17px;background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/%3E%3Cpath d='M17 21v-8H7v8'/%3E%3Cpath d='M7 3v5h8'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/%3E%3Cpath d='M17 21v-8H7v8'/%3E%3Cpath d='M7 3v5h8'/%3E%3C/svg%3E") center/contain no-repeat}
+.bind-back:hover{filter:brightness(1.05);box-shadow:0 10px 24px rgba(37,99,235,.4)}
+.bind-back:active{transform:translateY(1px) scale(.98);box-shadow:0 5px 14px rgba(37,99,235,.3)}
 
 /* 解绑确认 */
 .confirm-mask{position:fixed;inset:0;z-index:600;background:rgba(31,35,41,.3);display:none;
@@ -479,22 +486,6 @@ input,textarea{font-family:inherit}
       </div>
     </header>
     <div class="chat-scroll">
-      <div class="prod-preview">
-        <div class="pp-bar">
-          <span class="pp-dots"><i></i><i></i><i></i></span>
-          <span class="pp-url" id="prodUrl">architecture.html</span>
-        </div>
-        <div class="pp-canvas" aria-hidden="true">
-          <div class="pp-block" style="height:18px;width:55%"></div>
-          <div class="pp-block" style="height:12px;width:88%"></div>
-          <div class="pp-block" style="height:12px;width:72%"></div>
-          <div style="display:flex;gap:10px;margin-top:4px">
-            <div class="pp-block" style="flex:1;height:64px"></div>
-            <div class="pp-block" style="flex:1;height:64px"></div>
-          </div>
-          <div class="pp-block" style="height:12px;width:80%"></div>
-        </div>
-      </div>
       <div class="prod-sec-title">文件信息</div>
       <div class="prod-meta">
         <div class="pm-row"><span class="pm-label">名称</span><span class="pm-value" id="prodName">architecture.html</span></div>
@@ -555,13 +546,13 @@ input,textarea{font-family:inherit}
           </button>
         </div>
         <p class="bind-prompt" id="bindPrompt">微信扫一扫</p>
-        <p class="sheet-tip" style="margin-top:6px">连接中，请保持页面开启</p>
+        <p class="sheet-tip" style="margin-top:6px">保存二维码，打开微信扫一扫，从相册选择刚保存的图片</p>
         <div class="qr-box"><canvas class="qr-canvas" id="bindQr" width="184" height="184" aria-label="绑定二维码"></canvas></div>
         <div class="bind-success" id="bindSuccess">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.7 2.7L16.4 9"/></svg>
           <span id="bindSuccessText">微信绑定成功</span>
         </div>
-        <button class="bind-back" id="btnBindBack" type="button">返回</button>
+        <button class="bind-back" id="btnBindBack" type="button">保存图片</button>
       </div>
     </section>
   </div>
@@ -696,7 +687,6 @@ input,textarea{font-family:inherit}
     var meta = (it.type || 'HTML') + (it.size ? ' · ' + it.size : '');
     $('#prodTitle').textContent = it.title;
     $('#prodSub').textContent = meta;
-    $('#prodUrl').textContent = it.title;
     $('#prodName').textContent = it.title;
     $('#prodType').textContent = it.type || 'HTML';
     $('#prodSize').textContent = it.size || '—';
@@ -734,8 +724,7 @@ input,textarea{font-family:inherit}
   $('#btnBindClose').addEventListener('click', closeSheet);
   sheetMask.addEventListener('click', function(e){ if(e.target === sheetMask) closeSheet(); });
   $('#btnBindBack').addEventListener('click', function(){
-    clearTimeout(bindTimer); clearTimeout(returnTimer);
-    sheet.classList.remove('binding','bound');
+    showToast('图片保存成功');
   });
 
   function drawFinder(ctx, x, y, unit){

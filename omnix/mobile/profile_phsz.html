@@ -256,6 +256,19 @@ label {
   box-shadow: var(--shadow-sm);
 }
 
+.pref-card-block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.pref-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .pref-label {
   color: var(--ink);
   font-size: 14px;
@@ -338,10 +351,24 @@ label {
 }
 
 .pref-hint {
-  margin: 8px 4px 0;
-  color: var(--ink-3);
-  font-size: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 12px;
   line-height: 1.6;
+}
+
+.pref-hint .icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  flex: 0 0 auto;
+  color: var(--teal-dark);
 }
 
 /* Font size sheet */
@@ -385,16 +412,19 @@ label {
   transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
-.sheet-toggle:checked ~ .sheet-layer {
+#font-open:checked ~ .sheet-layer[data-for="font-open"],
+#voice-open:checked ~ .sheet-layer[data-for="voice-open"] {
   pointer-events: auto;
   visibility: visible;
 }
 
-.sheet-toggle:checked ~ .sheet-layer .sheet-scrim {
+#font-open:checked ~ .sheet-layer[data-for="font-open"] .sheet-scrim,
+#voice-open:checked ~ .sheet-layer[data-for="voice-open"] .sheet-scrim {
   opacity: 1;
 }
 
-.sheet-toggle:checked ~ .sheet-layer .sheet-card {
+#font-open:checked ~ .sheet-layer[data-for="font-open"] .sheet-card,
+#voice-open:checked ~ .sheet-layer[data-for="voice-open"] .sheet-card {
   transform: translateY(0);
 }
 
@@ -532,12 +562,183 @@ label {
 .btn-save:hover {
   background: #303435;
 }
+
+/* Reading (voice) sheet */
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-row:last-of-type {
+  border-bottom: 0;
+}
+
+.setting-row-label {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.setting-row-sub {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.voice-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.voice-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.voice-option:hover {
+  background: var(--surface-raised);
+}
+
+.voice-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.voice-option .voice-dot {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.8px solid var(--line-strong);
+  border-radius: 50%;
+  transition: border-color 150ms ease;
+}
+
+.voice-option .voice-dot::after {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+  content: "";
+  transform: scale(0);
+  transition: transform 150ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.voice-option-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.voice-option-text b {
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.voice-option-text span {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.voice-option input:checked ~ .voice-dot {
+  border-color: var(--teal);
+}
+
+.voice-option input:checked ~ .voice-dot::after {
+  transform: scale(1);
+}
+
+.voice-option:has(input:checked) {
+  border-color: var(--teal);
+  background: rgba(15, 186, 160, 0.07);
+}
+
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.volume-row .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
+
+.volume-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  margin: 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    to right,
+    var(--teal) 0 var(--fill, 60%),
+    var(--line-strong) var(--fill, 60%) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.volume-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 23, 24, 0.2);
+  cursor: pointer;
+}
+
+.volume-row input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 23, 24, 0.2);
+  cursor: pointer;
+}
+
+.volume-value {
+  min-width: 38px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 620;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
     </style>
   </head>
   <body class="app-page">
     <div class="mobile-stage">
       <main class="app-shell">
         <input type="checkbox" id="font-open" class="sheet-toggle" />
+        <input type="checkbox" id="voice-open" class="sheet-toggle" />
 
         <header class="app-header">
           <div class="header-leading">
@@ -561,23 +762,52 @@ label {
                   <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
                 </span>
               </label>
+
+              <label class="pref-card pref-trigger" for="voice-open" style="margin-top: 10px">
+                <span class="pref-label">朗读设置</span>
+                <span class="pref-trigger-value">
+                  <span id="vc-value">标准女声</span>
+                  <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
+                </span>
+              </label>
             </div>
 
             <div class="pref-group">
-              <div class="pref-card">
-                <span class="pref-label">技能自动更新</span>
-                <label class="switch">
-                  <input type="checkbox" name="skill-autoupdate" checked />
-                  <span class="switch-track"></span>
-                </label>
+              <div class="pref-card pref-card-block">
+                <div class="pref-card-row">
+                  <span class="pref-label">语音输入</span>
+                  <label class="switch">
+                    <input type="checkbox" name="audio-into" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <p class="pref-hint">
+                  <iconify-icon class="icon" icon="lucide:info"></iconify-icon>
+                  <span>开启后可使用语音输入，并识别所选视频中的语音。录音和视频音轨将通过网络完成识别，视频语音将在发送后按分析需要识别。</span>
+                </p>
               </div>
-              <p class="pref-hint">开启后，已安装的技能会在有新版本时自动更新。</p>
+            </div>
+
+            <div class="pref-group">
+              <div class="pref-card pref-card-block">
+                <div class="pref-card-row">
+                  <span class="pref-label">技能自动更新</span>
+                  <label class="switch">
+                    <input type="checkbox" name="skill-autoupdate" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <p class="pref-hint">
+                  <iconify-icon class="icon" icon="lucide:info"></iconify-icon>
+                  <span>开启后，已安装的技能会在有新版本时自动更新。</span>
+                </p>
+              </div>
             </div>
 
           </div>
         </section>
 
-        <div class="sheet-layer">
+        <div class="sheet-layer" data-for="font-open">
           <label class="sheet-scrim" for="font-open" aria-label="关闭"></label>
           <div class="sheet-card" role="dialog" aria-label="字体大小">
             <div class="sheet-head">
@@ -608,6 +838,105 @@ label {
             <div class="sheet-foot">
               <button type="button" class="btn-cancel" id="font-cancel">取消</button>
               <button type="button" class="btn-save" id="font-save">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-layer" data-for="voice-open">
+          <label class="sheet-scrim" for="voice-open" aria-label="关闭"></label>
+          <div class="sheet-card" role="dialog" aria-label="朗读设置">
+            <div class="sheet-head">
+              <h2>朗读设置</h2>
+            </div>
+            <div class="sheet-body">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-row-label">后台播放</div>
+                  <div class="setting-row-sub">切到后台或锁屏后继续朗读</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="vs-bg" checked />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+
+              <div class="setting-row" style="display: block">
+                <div class="setting-row-label">声音设置</div>
+                <div class="voice-options" id="vs-voices">
+                  <label class="voice-option">
+                    <input type="radio" name="voice" value="标准女声" checked />
+                    <span class="voice-dot"></span>
+                    <span class="voice-option-text">
+                      <b>标准女声</b>
+                      <span>清晰自然</span>
+                    </span>
+                  </label>
+                  <label class="voice-option">
+                    <input type="radio" name="voice" value="温柔女声" />
+                    <span class="voice-dot"></span>
+                    <span class="voice-option-text">
+                      <b>温柔女声</b>
+                      <span>柔和舒缓</span>
+                    </span>
+                  </label>
+                  <label class="voice-option">
+                    <input type="radio" name="voice" value="磁性男声" />
+                    <span class="voice-dot"></span>
+                    <span class="voice-option-text">
+                      <b>磁性男声</b>
+                      <span>沉稳有磁性</span>
+                    </span>
+                  </label>
+                  <label class="voice-option">
+                    <input type="radio" name="voice" value="解说男声" />
+                    <span class="voice-dot"></span>
+                    <span class="voice-option-text">
+                      <b>解说男声</b>
+                      <span>明亮有力</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting-row" style="display: block">
+                <div class="setting-row-label">音高</div>
+                <div class="volume-row">
+                  <iconify-icon class="icon" icon="lucide:audio-lines"></iconify-icon>
+                  <input
+                    type="range"
+                    id="vs-volume"
+                    min="-3"
+                    max="3"
+                    step="0.1"
+                    value="0"
+                    aria-label="朗读音高"
+                  />
+                  <iconify-icon class="icon" icon="lucide:audio-lines"></iconify-icon>
+                  <span class="volume-value" id="vs-volume-value">0.0</span>
+                </div>
+              </div>
+
+              <div class="setting-row" style="display: block">
+                <div class="setting-row-label">语速</div>
+                <div class="volume-row">
+                  <iconify-icon class="icon" icon="lucide:gauge"></iconify-icon>
+                  <input
+                    type="range"
+                    id="vs-rate"
+                    min="0.5"
+                    max="3"
+                    step="0.05"
+                    value="1"
+                    aria-label="朗读语速"
+                  />
+                  <iconify-icon class="icon" icon="lucide:gauge"></iconify-icon>
+                  <span class="volume-value" id="vs-rate-value">1.00x</span>
+                </div>
+              </div>
+            </div>
+            <div class="sheet-foot">
+              <button type="button" class="btn-cancel" id="voice-cancel">取消</button>
+              <button type="button" class="btn-save" id="voice-save">保存</button>
             </div>
           </div>
         </div>
@@ -657,6 +986,77 @@ label {
         });
 
         render(current);
+      })();
+
+      (function () {
+        var toggle = document.getElementById("voice-open");
+        var valueEl = document.getElementById("vc-value");
+        var bgInput = document.getElementById("vs-bg");
+        var volume = document.getElementById("vs-volume");
+        var volumeValue = document.getElementById("vs-volume-value");
+        var rate = document.getElementById("vs-rate");
+        var rateValue = document.getElementById("vs-rate-value");
+        var radios = Array.prototype.slice.call(
+          document.querySelectorAll('#vs-voices input[name="voice"]')
+        );
+
+        var saved = { voice: "标准女声", volume: 0, bg: true, rate: 1 };
+
+        function currentVoice() {
+          for (var i = 0; i < radios.length; i += 1) {
+            if (radios[i].checked) return radios[i].value;
+          }
+          return saved.voice;
+        }
+
+        function renderVolume() {
+          var v = parseFloat(volume.value);
+          var sign = v > 0 ? "+" : "";
+          volumeValue.textContent = sign + v.toFixed(1);
+          volume.style.setProperty("--fill", ((v + 3) / 6) * 100 + "%");
+        }
+
+        function renderRate() {
+          var v = parseFloat(rate.value);
+          rateValue.textContent = v.toFixed(2) + "x";
+          rate.style.setProperty("--fill", ((v - 0.5) / (3 - 0.5)) * 100 + "%");
+        }
+
+        volume.addEventListener("input", renderVolume);
+        rate.addEventListener("input", renderRate);
+
+        toggle.addEventListener("change", function () {
+          if (toggle.checked) {
+            bgInput.checked = saved.bg;
+            volume.value = saved.volume;
+            rate.value = saved.rate;
+            radios.forEach(function (r) {
+              r.checked = r.value === saved.voice;
+            });
+            renderVolume();
+            renderRate();
+          }
+        });
+
+        document.getElementById("voice-save").addEventListener("click", function () {
+          saved.voice = currentVoice();
+          saved.volume = parseInt(volume.value, 10);
+          saved.bg = bgInput.checked;
+          saved.rate = parseFloat(rate.value);
+          valueEl.textContent = saved.voice;
+          toggle.checked = false;
+        });
+
+        document.getElementById("voice-cancel").addEventListener("click", function () {
+          toggle.checked = false;
+        });
+
+        radios.forEach(function (r) {
+          r.addEventListener("change", renderVolume);
+        });
+
+        renderVolume();
+        renderRate();
       })();
     </script>
   </body>

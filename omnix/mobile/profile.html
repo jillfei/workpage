@@ -960,6 +960,117 @@ button.settings-link {
   font-weight: 620;
 }
 
+/* Logout */
+
+.settings-logout {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  padding: 8px 11px;
+  background: transparent;
+  color: var(--red);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 150ms ease;
+}
+
+.settings-logout:hover {
+  background: var(--red-soft);
+}
+
+.settings-logout:active {
+  background: var(--red-soft);
+}
+
+.settings-logout .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.account-note {
+  margin: 9px 4px 0;
+  color: var(--ink-3);
+  font-size: 9px;
+  text-align: center;
+}
+
+.danger-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--red);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 680;
+  white-space: nowrap;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.danger-button:hover {
+  background: #b8494b;
+}
+
+.danger-button:active {
+  transform: scale(0.98);
+}
+
+.danger-button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.confirm-card {
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 30px 90px rgba(20, 23, 24, 0.26);
+  text-align: center;
+}
+
+.confirm-title {
+  color: var(--red);
+  font-size: 18px;
+  font-weight: 760;
+}
+
+.confirm-text {
+  margin: 10px auto 0;
+  max-width: 24ch;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.confirm-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.confirm-footer .secondary-button,
+.confirm-footer .danger-button {
+  flex: 1;
+  min-height: 40px;
+  font-size: 13px;
+}
+
 .settings-detail {
   padding: 0 11px 13px 54px;
 }
@@ -1410,7 +1521,7 @@ a.profile-identity:active {
                   </span>
                   <span class="settings-copy">
                     <strong>偏好设置</strong>
-                    <small>字体大小与技能自动更新</small>
+                    <small>字体大小、朗读设置、语音输入与技能自动更新</small>
                   </span>
                   <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
                 </a>
@@ -1448,7 +1559,7 @@ a.profile-identity:active {
                   </span>
                   <span class="settings-copy">
                     <strong>关于OmniX</strong>
-                    <small>服务协议、隐私政策与意见反馈</small>
+                    <small>服务协议、隐私政策与帮助中心</small>
                   </span>
                   <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
                 </a>
@@ -1462,13 +1573,29 @@ a.profile-identity:active {
                   </span>
                   <span class="settings-value">v3.2.1</span>
                 </div>
-
               </div>
+            </section>
+
+            <section class="settings-group" aria-label="账号">
+              <div class="settings-list">
+                <div class="settings-item">
+                  <button
+                    class="settings-logout"
+                    type="button"
+                    popovertarget="logout-modal"
+                    aria-haspopup="dialog"
+                  >
+                    <iconify-icon class="icon" icon="lucide:log-out"></iconify-icon>
+                    <span>退出登录</span>
+                  </button>
+                </div>
+              </div>
+
             </section>
 
 
             <footer class="profile-version">
-              <b>OmniX</b>
+
               <strong>OmniX for Mobile</strong>
               <small></small>
             </footer>
@@ -1549,6 +1676,20 @@ a.profile-identity:active {
             </div>
           </div>
         </div>
+
+        <div class="sheet" id="logout-modal" popover>
+          <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+            <h2 class="confirm-title" id="logout-title">退出登录</h2>
+            <p class="confirm-text">退出登录不会丢失任何数据，您仍可以登录此账号。</p>
+            <div class="confirm-footer">
+              <button class="secondary-button" type="button" popovertarget="logout-modal" popoveraction="close">取消</button>
+              <button class="danger-button" type="button" id="logout-confirm">
+                <iconify-icon class="icon" icon="lucide:log-out"></iconify-icon>
+                <span>确定退出</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
     <script>
@@ -1606,6 +1747,12 @@ a.profile-identity:active {
           log.checked = true;
           submit.style.display = "";
           cancel.textContent = "取消";
+        });
+      })();
+
+      (function () {
+        document.getElementById("logout-confirm").addEventListener("click", function () {
+          window.location.href = "./login.html";
         });
       })();
     </script>
