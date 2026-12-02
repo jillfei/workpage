@@ -19,6 +19,32 @@
         <input class="nav-toggle" type="checkbox" id="pick-device-toggle" />
         <input class="nav-toggle" type="checkbox" id="pick-workspace-toggle" />
         <input class="nav-toggle" type="checkbox" id="pick-permission-toggle" />
+        <input class="nav-toggle" type="checkbox" id="voice-mode-toggle" />
+        <input class="nav-toggle" type="radio" name="expert-view" id="expert-view-people" checked />
+        <input class="nav-toggle" type="radio" name="expert-view" id="expert-view-teams" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-none" checked />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-dev" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-fullstack" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-senior" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-ppt" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-wx" />
+        <input class="nav-toggle" type="radio" name="expert" id="expert-godot" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-closed" checked />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-attach" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-experts" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-skills" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-connectors" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-search" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-search-skills" />
+        <input class="nav-toggle" type="radio" name="composer-view" id="cv-search-connectors" />
+        <input class="nav-toggle" type="checkbox" id="model-sheet-toggle" />
+        <input class="nav-toggle" type="checkbox" id="reasoning-sheet-toggle" />
+        <input class="nav-toggle" type="checkbox" id="offline-alert" />
+        <input class="nav-toggle" type="checkbox" id="offline-dismiss" />
+        <input class="nav-toggle" type="checkbox" id="new-project-toggle" />
+        <input class="nav-toggle" type="checkbox" id="task-action-toggle" />
+        <input class="nav-toggle" type="checkbox" id="task-rename-toggle" />
+        <input class="nav-toggle" type="checkbox" id="task-delete-toggle" />
 
         <header class="app-header">
           <div class="header-leading">
@@ -50,7 +76,11 @@
               <span class="ctx-label ctx-label-laptop">LAPTOP-S25L2SKO</span>
               <span class="ctx-label ctx-label-zhaonan">zhaonan</span>
               <span class="header-context-sep">|</span>
-              <span>会话</span>
+              <span class="ws-scope ws-scope-session">会话</span>
+              <span class="ws-scope ws-scope-manual">OmniX操作手册</span>
+              <span class="ws-scope ws-scope-brand">品牌视觉升级项目</span>
+              <span class="ws-scope ws-scope-cases">客户案例整理</span>
+              <span class="ws-scope ws-scope-budget">年度预算规划</span>
               <svg class="icon header-context-caret" aria-hidden="true" focusable="false">
                 <use href="./omnix-icons.svg#chevron-right"></use>
               </svg>
@@ -58,6 +88,20 @@
           </div>
           <div class="header-trailing"></div>
         </header>
+
+        <div class="offline-alert" role="alert">
+          <span class="offline-alert-icon" aria-hidden="true">!</span>
+          <span class="offline-alert-copy">
+            <strong>电脑设备已离线</strong>
+            <small>可切换到“云电脑”使用</small>
+          </span>
+          <button class="offline-alert-switch" type="button" id="offline-switch-cloud">
+            切换
+          </button>
+          <label class="offline-alert-retry" for="offline-dismiss" role="button" tabindex="0">
+            重试
+          </label>
+        </div>
 
         <div class="drawer-layer">
           <label class="drawer-scrim" for="task-menu" aria-label="关闭任务菜单"></label>
@@ -100,13 +144,39 @@
             </a>
 
             <a class="drawer-assistant" href="./index-con.html">
-              <svg class="icon" aria-hidden="true" focusable="false">
-                <use href="./omnix-icons.svg#sparkles"></use>
+              <span class="drawer-assistant-icon">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#bot"></use>
+                </svg>
+              </span>
+              <span class="drawer-assistant-copy">
+                <strong>个人助理</strong>
+                <small>随时问我任何事</small>
+              </span>
+              <svg class="icon drawer-assistant-caret" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#chevron-right"></use>
               </svg>
-              个人助理
             </a>
 
-            <div class="drawer-divider" role="separator"></div>
+            <details class="drawer-group" id="pinned-group" open hidden>
+              <summary class="drawer-group-head">
+                <span class="drawer-group-title">置顶 <span class="drawer-group-count" id="pinned-count">(0)</span></span>
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#chevron-down"></use>
+                </svg>
+              </summary>
+              <nav class="drawer-task-list" id="pinned-list" aria-label="置顶任务"></nav>
+            </details>
+
+            <details class="drawer-group" id="pinned-projects-group" open hidden>
+              <summary class="drawer-group-head">
+                <span class="drawer-group-title">置顶项目</span>
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#chevron-down"></use>
+                </svg>
+              </summary>
+              <div class="drawer-space" id="pinned-projects"></div>
+            </details>
 
             <details class="drawer-group" open>
               <summary class="drawer-group-head">
@@ -115,19 +185,58 @@
                   <use href="./omnix-icons.svg#chevron-down"></use>
                 </svg>
               </summary>
-              <nav class="drawer-task-list" aria-label="会话列表">
-                <a href="./index.html">调研AI原生矩阵营销产品竞品</a>
-                <a href="./index.html">将EA500I-PRO智能工作站规格书P...</a>
-                <a href="./index.html">制作星屿光谱检测仪宣传PPT</a>
-                <a href="./index.html">将PDF转换为Word文档</a>
-                <a href="./index.html">制作面料识别系统产品宣传PPT</a>
-                <a href="./index.html">将PPTX转换为Word文档</a>
-                <a href="./index.html">PPT转Word格式转换</a>
+              <nav class="drawer-task-list" aria-label="会话列表" id="session-list">
+                <a href="./task-thread.html" class="is-running">
+                  <span class="task-dot"></span>
+                  <span class="task-label">每日AI新闻推送…</span>
+                  <span class="task-badge is-pending">等待回复</span>
+                </a>
+                <a href="./task-thread.html" class="is-done is-unread">
+                  <span class="task-dot"></span>
+                  <span class="task-label">公司的请假制度（知识库引用）</span>
+                </a>
+                <a href="./task-thread.html" class="is-failed">
+                  <span class="task-dot"></span>
+                  <span class="task-label">设计一个人个、…</span>
+                  <span class="task-badge is-failed">失败</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">了解 OmniX 通用场景</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">调研AI原生矩阵营销产品竞品</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">将EA500I-PRO智能工作站规格书P...</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">制作星屿光谱检测仪宣传PPT</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">将PDF转换为Word文档</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">制作面料识别系统产品宣传PPT</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">将PPTX转换为Word文档</span>
+                </a>
+                <a href="./task-thread.html">
+                  <span class="task-dot"></span>
+                  <span class="task-label">PPT转Word格式转换</span>
+                </a>
               </nav>
               <button class="drawer-more" type="button">展开更多</button>
             </details>
 
-            <details class="drawer-group" open>
+            <details class="drawer-group" id="projects-group" open>
               <summary class="drawer-group-head">
                 <span class="drawer-group-title">项目 <span class="drawer-group-count">(1)</span></span>
                 <svg class="icon" aria-hidden="true" focusable="false">
@@ -135,8 +244,8 @@
                 </svg>
               </summary>
               <div class="drawer-space">
-                <details class="drawer-project" open>
-                  <summary class="drawer-project-head">
+                <details class="drawer-project" open id="project-details">
+                  <summary class="drawer-project-head" data-project="true">
                     <svg class="icon" aria-hidden="true" focusable="false">
                       <use href="./omnix-icons.svg#folder"></use>
                     </svg>
@@ -145,9 +254,17 @@
                       <use href="./omnix-icons.svg#chevron-down"></use>
                     </svg>
                   </summary>
-                  <div class="drawer-project-tasks">
-                    <a href="./index.html">更新 OmniX操作手册企业知识库...</a>
-                    <a href="./index.html">根据操作手册更新网页内容并制...</a>
+                  <div class="drawer-project-tasks" id="project-tasks-manual">
+                    <a href="./task-thread.html?project=OmniX%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C" class="is-running">
+                      <span class="task-dot"></span>
+                      <span class="task-label">更新 OmniX操作手册企业知识库...</span>
+                      <span class="task-badge is-pending">等待回复</span>
+                    </a>
+                    <a href="./task-thread.html?project=OmniX%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C" class="is-failed">
+                      <span class="task-dot"></span>
+                      <span class="task-label">根据操作手册更新网页内容并制...</span>
+                      <span class="task-badge is-failed">失败</span>
+                    </a>
                   </div>
                 </details>
                 <a class="drawer-space-action" href="./discover.html#disc-projects" aria-label="在 OmniX操作手册 中新建">
@@ -160,10 +277,10 @@
 
             <div class="drawer-footer">
               <a class="drawer-account" href="./profile.html">
-                <span class="drawer-avatar">孙</span>
+                <span class="drawer-avatar">赵</span>
                 <span>
-                  <strong>孙礼飞</strong>
-                  <small>浙江正凯集团有限公司</small>
+                  <strong>赵楠</strong>
+                  <small>企业版</small>
                 </span>
               </a>
             </div>
@@ -194,7 +311,7 @@
                   <use href="./omnix-icons.svg#monitor"></use>
                 </svg>
                 <span class="device-name">LAPTOP-S25L2SKO</span>
-                <span class="device-status">在线</span>
+                <span class="device-status is-offline">离线</span>
                 <input type="radio" name="device" id="device-laptop" value="laptop" />
               </label>
               <label class="device-option">
@@ -224,29 +341,57 @@
               <label class="run-setting-row" for="pick-device-toggle">
                 <span class="run-setting-label">设备</span>
                 <span class="run-setting-value">
-                  <svg class="icon" aria-hidden="true" focusable="false">
-                    <use href="./omnix-icons.svg#monitor"></use>
-                  </svg>
-                  zhaonan
+                  <span class="run-device-name run-device-name-zhaonan">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#monitor"></use>
+                    </svg>
+                    zhaonan
+                  </span>
+                  <span class="run-device-name run-device-name-cloud">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#cloud"></use>
+                    </svg>
+                    云电脑
+                  </span>
+                  <span class="run-device-name run-device-name-laptop">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#monitor"></use>
+                    </svg>
+                    LAPTOP-S25L2SKO
+                    <span class="device-status is-offline">离线</span>
+                  </span>
                 </span>
                 <svg class="icon run-setting-caret" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#chevron-right"></use>
                 </svg>
               </label>
-              <label class="run-setting-row" for="pick-workspace-toggle">
-                <span class="run-setting-label">工作空间</span>
-                <span class="run-setting-value">会话</span>
-                <svg class="icon run-setting-caret" aria-hidden="true" focusable="false">
-                  <use href="./omnix-icons.svg#chevron-right"></use>
-                </svg>
-              </label>
-              <label class="run-setting-row" for="pick-permission-toggle">
-                <span class="run-setting-label">权限模式</span>
-                <span class="run-setting-value">默认权限</span>
-                <svg class="icon run-setting-caret" aria-hidden="true" focusable="false">
-                  <use href="./omnix-icons.svg#chevron-right"></use>
-                </svg>
-              </label>
+
+              <div class="run-settings-group">
+                <label class="run-setting-row is-plain" for="pick-workspace-toggle">
+                  <span class="run-setting-label">项目</span>
+                  <span class="run-setting-value">
+                    <span class="run-ws-name run-ws-name-online">会话</span>
+                    <span class="run-ws-name run-ws-name-manual">OmniX操作手册</span>
+                    <span class="run-ws-name run-ws-name-brand">品牌视觉升级项目</span>
+                    <span class="run-ws-name run-ws-name-cases">客户案例整理</span>
+                    <span class="run-ws-name run-ws-name-budget">年度预算规划</span>
+                    <span class="run-ws-name run-ws-name-offline">任务</span>
+                  </span>
+                  <svg class="icon run-setting-caret" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <label class="run-setting-row is-plain" for="pick-permission-toggle">
+                  <span class="run-setting-label">权限模式</span>
+                  <span class="run-setting-value">
+                    <span class="run-perm-name run-perm-name-online">默认权限</span>
+                    <span class="run-perm-name run-perm-name-offline">未能获取</span>
+                  </span>
+                  <svg class="icon run-setting-caret" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -277,7 +422,7 @@
                   <use href="./omnix-icons.svg#monitor"></use>
                 </svg>
                 <span class="pick-name">LAPTOP-S25L2SKO</span>
-                <span class="device-status">在线</span>
+                <span class="device-status is-offline">离线</span>
                 <input type="radio" name="run-device" id="run-device-laptop" value="laptop" />
               </label>
               <label class="pick-option">
@@ -298,14 +443,14 @@
                   <use href="./omnix-icons.svg#chevron-right"></use>
                 </svg>
               </label>
-              <h2>选择工作空间</h2>
+              <h2>选择项目</h2>
               <label class="icon-button is-plain" for="run-settings-toggle" role="button" tabindex="0" aria-label="关闭">
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#x"></use>
                 </svg>
               </label>
             </div>
-            <div class="pick-list" role="radiogroup" aria-label="选择工作空间">
+            <div class="pick-list" role="radiogroup" aria-label="选择项目">
               <label class="pick-option">
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#send"></use>
@@ -324,28 +469,28 @@
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#folder"></use>
                 </svg>
-                <span class="pick-name">2026-11-19-09-29-47</span>
+                <span class="pick-name">品牌视觉升级项目</span>
                 <input type="radio" name="run-workspace" id="run-ws-a" value="a" />
               </label>
               <label class="pick-option">
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#folder"></use>
                 </svg>
-                <span class="pick-name">2026-11-19-09-29-15</span>
+                <span class="pick-name">客户案例整理</span>
                 <input type="radio" name="run-workspace" id="run-ws-b" value="b" />
               </label>
               <label class="pick-option">
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#folder"></use>
                 </svg>
-                <span class="pick-name">2026-11-18-18-18-30</span>
+                <span class="pick-name">年度预算规划</span>
                 <input type="radio" name="run-workspace" id="run-ws-c" value="c" />
               </label>
-              <button class="pick-create" type="button">
+              <button class="pick-create" type="button" onclick="document.getElementById('new-project-toggle').checked = true">
                 <svg class="icon" aria-hidden="true" focusable="false">
                   <use href="./omnix-icons.svg#plus"></use>
                 </svg>
-                新建工作空间
+                新建项目
               </button>
             </div>
           </div>
@@ -389,6 +534,90 @@
           </div>
         </div>
 
+        <div class="task-action-popover" id="task-action-popover" role="dialog" aria-label="任务操作" hidden>
+          <button class="task-action-item" type="button" id="action-pin">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="./omnix-icons.svg#pin"></use>
+            </svg>
+            <span id="action-pin-label">置顶</span>
+          </button>
+          <button class="task-action-item" type="button" id="action-rename">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="./omnix-icons.svg#pencil"></use>
+            </svg>
+            重命名
+          </button>
+          <button class="task-action-item" type="button" id="action-archive">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="./omnix-icons.svg#archive"></use>
+            </svg>
+            归档任务
+          </button>
+          <button class="task-action-item is-danger" type="button" id="action-delete">
+            <svg class="icon" aria-hidden="true" focusable="false">
+              <use href="./omnix-icons.svg#trash-2"></use>
+            </svg>
+            删除任务
+          </button>
+        </div>
+        <label class="task-action-backdrop" for="task-action-toggle" aria-label="关闭任务操作"></label>
+
+        <div class="dialog-layer" id="task-delete-layer">
+          <label class="dialog-scrim" for="task-delete-toggle" aria-label="关闭删除确认"></label>
+          <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+            <div class="dialog-head">
+              <h2 id="delete-title">删除任务</h2>
+              <label class="dialog-close" for="task-delete-toggle" role="button" tabindex="0" aria-label="关闭">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </div>
+            <p class="dialog-text" id="delete-desc"></p>
+            <div class="dialog-actions">
+              <label class="dialog-button" for="task-delete-toggle" role="button" tabindex="0">取消</label>
+              <button class="dialog-button is-danger" type="button" id="delete-confirm">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#trash-2"></use>
+                </svg>
+                永久删除
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-layer" id="task-rename-layer">
+          <label class="dialog-scrim" for="task-rename-toggle" aria-label="关闭重命名"></label>
+          <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+            <h2 id="rename-title">重命名任务</h2>
+            <label class="sr-only" for="rename-input">任务名称</label>
+            <input class="dialog-input" id="rename-input" type="text" placeholder="任务名称" autocomplete="off" />
+            <div class="dialog-actions">
+              <label class="dialog-button" for="task-rename-toggle" role="button" tabindex="0">取消</label>
+              <button class="dialog-button is-primary" type="button" id="rename-submit">确定</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-layer" id="new-project-layer">
+          <label class="dialog-scrim" for="new-project-toggle" aria-label="关闭新建项目"></label>
+          <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="new-project-title">
+            <h2 id="new-project-title">新建项目</h2>
+            <label class="sr-only" for="new-project-name">项目名称</label>
+            <input
+              class="dialog-input"
+              id="new-project-name"
+              type="text"
+              placeholder="项目名称"
+              autocomplete="off"
+            />
+            <div class="dialog-actions">
+              <label class="dialog-button" for="new-project-toggle" role="button" tabindex="0">取消</label>
+              <button class="dialog-button is-primary" type="button" id="new-project-submit" disabled>创建</button>
+            </div>
+          </div>
+        </div>
+
         <section class="app-content is-no-scrollbar" aria-label="任务主页">
           <div class="page task-home">
             <section class="task-hero" aria-labelledby="task-hero-title">
@@ -408,7 +637,6 @@
               <div class="hero-copy">
                 <div class="hero-kicker">你好，赵楠</div>
                 <h1 class="hero-title" id="task-hero-title">OMNIX，<br />我来帮你。</h1>
-                <p>描述目标，它会规划步骤、调用能力并交付结果。</p>
               </div>
             </section>
           </div>
@@ -416,140 +644,803 @@
 
         <form class="task-composer" id="task-composer">
           <label class="sr-only" for="task-prompt">任务内容</label>
-          <textarea
-            id="task-prompt"
-            name="prompt"
-            placeholder="发消息或描述一个任务..."
-            aria-label="任务内容"
-          ></textarea>
-          <div class="composer-actions">
-            <div class="composer-tools">
-              <details class="tool-dropdown">
-                <summary>
-                  <svg class="icon" aria-hidden="true" focusable="false">
-                    <use href="./omnix-icons.svg#at-sign"></use>
-                  </svg>
-                  <span>专家</span>
-                </summary>
-                <div class="tool-menu">
-                  <a href="./discover.html#disc-experts">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#bot"></use>
-                    </svg>
-                    产品经理
-                    <small>推荐</small>
-                  </a>
-                  <a href="./discover.html#disc-experts">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#chart-no-axes-combined"></use>
-                    </svg>
-                    数据分析师
-                  </a>
-                  <a href="./discover.html#disc-experts">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#file-text"></use>
-                    </svg>
-                    合同审查专家
-                  </a>
-                </div>
-              </details>
 
-              <details class="tool-dropdown">
-                <summary>
-                  <svg class="icon" aria-hidden="true" focusable="false">
-                    <use href="./omnix-icons.svg#slash"></use>
-                  </svg>
-                  <span>技能</span>
-                </summary>
-                <div class="tool-menu">
-                  <a href="./discover.html#disc-skills">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#search"></use>
-                    </svg>
-                    深度搜索
-                    <small>已安装</small>
-                  </a>
-                  <a href="./discover.html#disc-skills">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#blocks"></use>
-                    </svg>
-                    编程大神.Skill
-                  </a>
-                  <a href="./discover.html#disc-skills">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#sparkles"></use>
-                    </svg>
-                    多模态创作
-                  </a>
-                </div>
-              </details>
+          <div class="composer-chips">
+            <span class="expert-chip chip-dev">
+              <span class="expert-chip-avatar is-amber">高</span>
+              <span class="expert-chip-name">高级开发工程师</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip chip-fullstack">
+              <span class="expert-chip-avatar is-violet">全</span>
+              <span class="expert-chip-name">全栈开发专家</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip chip-senior">
+              <span class="expert-chip-avatar is-blue">资</span>
+              <span class="expert-chip-name">资深全栈开发工程师</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip chip-ppt">
+              <span class="expert-chip-avatar is-green">PP</span>
+              <span class="expert-chip-name">PPT视觉美化师</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip chip-wx">
+              <span class="expert-chip-avatar is-teal">微</span>
+              <span class="expert-chip-name">微信小程序开发专家</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip chip-godot">
+              <span class="expert-chip-avatar is-red">G</span>
+              <span class="expert-chip-name">Godot游戏脚本工程师</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+            <span class="expert-chip expert-team-chip" id="team-chip">
+              <span class="expert-chip-avatar is-violet">团</span>
+              <span class="expert-chip-name" id="team-chip-name">专家团</span>
+              <label class="expert-chip-remove" for="expert-none" role="button" tabindex="0" aria-label="移除专家团">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </span>
+          </div>
 
-              <details class="tool-dropdown">
-                <summary aria-label="添加内容">
-                  <svg class="icon" aria-hidden="true" focusable="false">
-                    <use href="./omnix-icons.svg#plus"></use>
-                  </svg>
-                </summary>
-                <div class="tool-menu">
-                  <a href="./discover.html#disc-projects">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#folder"></use>
-                    </svg>
-                    选择项目
-                  </a>
-                  <a href="#task-prompt">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#upload"></use>
-                    </svg>
-                    上传文件
-                  </a>
-                  <a href="./discover.html#disc-connectors">
-                    <svg class="icon" aria-hidden="true" focusable="false">
-                      <use href="./omnix-icons.svg#plug"></use>
-                    </svg>
-                    添加连接器
-                  </a>
-                </div>
-              </details>
-            </div>
+          <div class="composer-field">
+            <textarea
+              id="task-prompt"
+              name="prompt"
+              placeholder="发消息..."
+              aria-label="任务内容"
+              rows="1"
+            ></textarea>
+            <button class="composer-talk" type="button" aria-label="按住说话">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#voice"></use>
+              </svg>
+              <span>按住 说话</span>
+            </button>
+          </div>
+
+          <div class="composer-toolbar">
+            <label class="composer-mic" for="voice-mode-toggle" role="button" tabindex="0" aria-label="语音输入">
+              <svg class="icon composer-mic-icon" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#voice"></use>
+              </svg>
+              <svg class="icon composer-mic-keyboard" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#keyboard"></use>
+              </svg>
+            </label>
+
+            <label class="model-trigger" for="model-sheet-toggle" role="button" tabindex="0" aria-label="选择模型">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#bolt"></use>
+              </svg>
+              <span class="model-trigger-name mt-qwen36-flash">Qwen3.6-Flash</span>
+              <span class="model-trigger-name mt-qwen37-max">Qwen3.7-Max</span>
+              <span class="model-trigger-name mt-qwen38-max">Qwen3.8-Max</span>
+              <span class="model-trigger-name mt-ds-1017">deepseek-v4.1-flash-1017</span>
+              <span class="model-trigger-name mt-qwen4-max">qwen4-max</span>
+              <span class="model-trigger-name mt-zhink">zhink_model</span>
+              <svg class="icon model-trigger-caret" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#chevron-down"></use>
+              </svg>
+            </label>
+
+            <label class="reasoning-trigger" for="reasoning-sheet-toggle" role="button" tabindex="0" aria-label="推理能力">
+              <span class="reasoning-value reasoning-value-off">关闭</span>
+              <span class="reasoning-value reasoning-value-minimal">极低</span>
+              <span class="reasoning-value reasoning-value-low">低</span>
+              <span class="reasoning-value reasoning-value-medium">中</span>
+              <span class="reasoning-value reasoning-value-high">高</span>
+              <span class="reasoning-value reasoning-value-xhigh">极高</span>
+              <span class="reasoning-value reasoning-value-max">最高</span>
+              <svg class="icon reasoning-caret" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#chevron-down"></use>
+              </svg>
+            </label>
 
             <span class="composer-spacer"></span>
 
-            <details class="tool-dropdown">
-              <summary>
-                <svg class="icon" aria-hidden="true" focusable="false">
-                  <use href="./omnix-icons.svg#sparkles"></use>
-                </svg>
-                <span>3.0 Pro</span>
-              </summary>
-              <div class="tool-menu is-right">
-                <a href="./profile.html#model-settings">
-                  OmniX 3.0 Pro
-                  <small>当前</small>
-                </a>
-                <a href="./profile.html#model-settings">
-                  OmniX 3.0
-                  <small>均衡</small>
-                </a>
-                <a href="./profile.html#model-settings">
-                  OmniX Fast
-                  <small>快速</small>
-                </a>
-              </div>
-            </details>
-
-            <button
-              class="send-button"
-              type="button"
-              popovertarget="task-ready"
-              aria-label="发送任务"
-            >
+            <label class="composer-plus" for="cv-attach" role="button" tabindex="0" aria-label="更多功能">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#plus"></use>
+              </svg>
+            </label>
+            <button class="composer-send" type="button" popovertarget="task-ready" aria-label="发送任务">
               <svg class="icon" aria-hidden="true" focusable="false">
                 <use href="./omnix-icons.svg#arrow-up"></use>
               </svg>
+              <span>发送</span>
             </button>
           </div>
         </form>
+
+        <div class="sheet-layer" id="model-sheet-layer">
+          <label class="sheet-scrim" for="model-sheet-toggle" aria-label="关闭选择模型"></label>
+          <div class="model-sheet" role="dialog" aria-label="选择模型" aria-modal="true">
+            <div class="model-sheet-head">
+              <h2>选择模型</h2>
+              <label class="icon-button is-plain" for="model-sheet-toggle" role="button" tabindex="0" aria-label="关闭">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </div>
+
+            <div class="model-list" role="radiogroup" aria-label="选择模型">
+              <div class="model-group-label">云端模型</div>
+
+              <label class="model-option">
+                <svg class="icon is-brand is-violet" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#qwen"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">Qwen3.6-Flash</span>
+                    <span class="model-caps" aria-label="支持文本、图片、视频">
+                      <span class="model-cap">T</span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#image"></use>
+                        </svg>
+                      </span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#video"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <small>百炼官方线上 Qwen3.6 轻量旗舰模型。</small>
+                </span>
+                <input type="radio" name="model" id="model-qwen36-flash" value="qwen36-flash" />
+              </label>
+
+              <label class="model-option">
+                <svg class="icon is-brand is-violet" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#qwen"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">Qwen3.7-Max</span>
+                    <span class="model-caps" aria-label="支持文本">
+                      <span class="model-cap">T</span>
+                    </span>
+                  </span>
+                  <small>百炼官方线上 Qwen3.7 旗舰推理模型，适合复杂任务。</small>
+                </span>
+                <input type="radio" name="model" id="model-qwen37-max" value="qwen37-max" />
+              </label>
+
+              <label class="model-option">
+                <svg class="icon is-brand is-violet" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#qwen"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">Qwen3.8-Max</span>
+                    <span class="model-caps" aria-label="支持文本、图片、视频">
+                      <span class="model-cap">T</span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#image"></use>
+                        </svg>
+                      </span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#video"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <small>百炼官方线上 Qwen3.8 旗舰多模态推理模型。</small>
+                </span>
+                <input type="radio" name="model" id="model-qwen38-max" value="qwen38-max" />
+              </label>
+
+              <label class="model-option">
+                <svg class="icon is-brand" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#settings-2"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">deepseek-v4.1-flash-1017</span>
+                    <span class="model-caps" aria-label="支持文本、图片、视频">
+                      <span class="model-cap">T</span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#image"></use>
+                        </svg>
+                      </span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#video"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <small>自定义 OpenAI 兼容模型</small>
+                </span>
+                <input type="radio" name="model" id="model-ds-1017" value="ds-1017" checked />
+              </label>
+
+              <label class="model-option">
+                <svg class="icon is-brand" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#settings-2"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">qwen4-max</span>
+                    <span class="model-caps" aria-label="支持文本、图片、视频">
+                      <span class="model-cap">T</span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#image"></use>
+                        </svg>
+                      </span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#video"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <small>自定义 OpenAI 兼容模型</small>
+                </span>
+                <input type="radio" name="model" id="model-qwen4-max" value="qwen4-max" />
+              </label>
+
+              <div class="model-group-label">本地模型</div>
+
+              <label class="model-option">
+                <svg class="icon is-brand" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#settings-2"></use>
+                </svg>
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">zhink_model</span>
+                    <span class="model-caps" aria-label="支持文本、图片、视频">
+                      <span class="model-cap">T</span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#image"></use>
+                        </svg>
+                      </span>
+                      <span class="model-cap">
+                        <svg class="icon" aria-hidden="true" focusable="false">
+                          <use href="./omnix-icons.svg#video"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </span>
+                  <small>自定义 OpenAI 兼容模型</small>
+                </span>
+                <input type="radio" name="model" id="model-zhink" value="zhink" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-layer" id="reasoning-sheet-layer">
+          <label class="sheet-scrim" for="reasoning-sheet-toggle" aria-label="关闭推理能力"></label>
+          <div class="model-sheet" role="dialog" aria-label="推理能力" aria-modal="true">
+            <div class="model-sheet-head">
+              <h2>推理能力</h2>
+              <label class="icon-button is-plain" for="reasoning-sheet-toggle" role="button" tabindex="0" aria-label="关闭">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#x"></use>
+                </svg>
+              </label>
+            </div>
+
+            <div class="model-list" role="radiogroup" aria-label="推理能力">
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">关闭</span>
+                  </span>
+                  <small>不进行推理，响应最快，适合简单问答和直接指令。</small>
+                </span>
+                <input type="radio" name="reasoning" value="off" checked />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">极低</span>
+                  </span>
+                  <small>仅进行少量思考，通常响应很快，适合简单任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="minimal" />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">低</span>
+                  </span>
+                  <small>进行基础分析，响应较快，适合日常问答和常规任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="low" />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">中</span>
+                  </span>
+                  <small>进行适度分析，兼顾思考深度与响应速度，适合大多数任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="medium" />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">高</span>
+                  </span>
+                  <small>进行深入分析，通常需要更多时间，适合复杂问题和多步骤任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="high" />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">极高</span>
+                  </span>
+                  <small>投入更多推理时间，适合高难度问题、多角度分析和复杂任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="xhigh" />
+              </label>
+              <label class="model-option">
+                <span class="model-copy">
+                  <span class="model-line">
+                    <span class="model-name">最高</span>
+                  </span>
+                  <small>深入地推理，需要较长时间，适合对分析完整性要求较高的复杂任务。</small>
+                </span>
+                <input type="radio" name="reasoning" value="max" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="voice-overlay" aria-hidden="true">
+          <div class="voice-card">
+            <div class="voice-wave">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <strong>正在聆听</strong>
+            <small>松开发送 · 上滑取消</small>
+          </div>
+        </div>
+
+        <div class="sheet-layer" id="composer-sheet-layer">
+          <label class="sheet-scrim" for="cv-closed" aria-label="关闭更多功能"></label>
+
+          <div class="composer-sheet" role="dialog" aria-label="更多功能" aria-modal="true">
+            <div class="composer-pane composer-pane-attach">
+              <div class="composer-attach">
+                <label class="attach-tile" for="cv-closed">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#camera"></use>
+                  </svg>
+                  <span>拍照</span>
+                </label>
+                <label class="attach-tile" for="cv-closed">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#image"></use>
+                  </svg>
+                  <span>照片 / 视频</span>
+                </label>
+                <label class="attach-tile" for="cv-closed">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#paperclip"></use>
+                  </svg>
+                  <span>添加文件</span>
+                </label>
+              </div>
+
+              <nav class="composer-nav" aria-label="更多功能列表">
+                <label class="composer-nav-item" for="cv-experts">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#scan-face"></use>
+                  </svg>
+                  <span>专家</span>
+                  <svg class="icon composer-nav-caret" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <label class="composer-nav-item" for="cv-skills">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#wand-sparkles"></use>
+                  </svg>
+                  <span>技能</span>
+                  <svg class="icon composer-nav-caret" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <label class="composer-nav-item" for="cv-connectors">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#link"></use>
+                  </svg>
+                  <span>连接器</span>
+                  <svg class="icon composer-nav-caret" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+              </nav>
+            </div>
+
+            <div class="composer-pane composer-pane-list" id="composer-pane-experts">
+              <div class="pane-search-bar">
+                <label class="pane-search-field">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#search"></use>
+                  </svg>
+                  <input type="text" id="expert-search-input" placeholder="搜索专家" aria-label="搜索专家" />
+                </label>
+                <label class="pane-search-cancel" for="cv-experts" role="button" tabindex="0">取消</label>
+              </div>
+              <div class="pane-head">
+                <label class="pane-back" for="cv-attach" role="button" tabindex="0" aria-label="返回">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <h2 class="pane-title-tabs">
+                  <label for="expert-view-people">专家</label>
+                  <label for="expert-view-teams">专家团</label>
+                </h2>
+                <span class="pane-head-actions">
+                  <label class="pane-action" for="cv-search" role="button" tabindex="0" aria-label="搜索专家">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#search"></use>
+                    </svg>
+                  </label>
+                  <label class="pane-action" for="cv-closed" role="button" tabindex="0" aria-label="关闭">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#x"></use>
+                    </svg>
+                  </label>
+                </span>
+              </div>
+              <div class="pane-list expert-people-list">
+                <label class="pane-card" for="expert-dev" onclick="pickExpert('expert-dev', this.dataset.prompt)" data-prompt="帮我开发一个功能，我会描述需求，请你先给出实现计划再动手写代码。">
+                  <span class="pane-avatar is-amber">高</span>
+                  <span class="pane-copy">
+                    <strong>高级开发工程师</strong>
+                    <small>10年以上全栈经验，精通多种语言和框架，擅长架构设计与性能优化。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+                <label class="pane-card" for="expert-fullstack" onclick="pickExpert('expert-fullstack', this.dataset.prompt)" data-prompt="帮我设计一个前后端一体的应用方案，说明技术选型、接口划分与部署方式。">
+                  <span class="pane-avatar is-violet">全</span>
+                  <span class="pane-copy">
+                    <strong>全栈开发专家</strong>
+                    <small>全栈开发专家，精通前后端架构与接口集成，熟悉云原生部署。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+                <label class="pane-card" for="expert-senior" onclick="pickExpert('expert-senior', this.dataset.prompt)" data-prompt="帮我梳理一个全栈项目的开发计划，从需求拆解到上线验收分阶段说明。">
+                  <span class="pane-avatar is-blue">资</span>
+                  <span class="pane-copy">
+                    <strong>资深全栈开发工程师</strong>
+                    <small>精通全栈开发全生命周期：需求、架构、编码、测试与发布。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+                <label class="pane-card" for="expert-ppt" onclick="pickExpert('expert-ppt', this.dataset.prompt)" data-prompt="帮我美化这份PPT，统一排版、配色与字体，让整体更专业。">
+                  <span class="pane-avatar is-green">PP</span>
+                  <span class="pane-copy">
+                    <strong>PPT视觉美化师</strong>
+                    <small>重构现有PPT、PDF或页面截图，完成PPT排版与视觉统一。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+                <label class="pane-card" for="expert-wx" onclick="pickExpert('expert-wx', this.dataset.prompt)" data-prompt="帮我开发一个小程序页面，先说明页面结构与所用接口，再给出代码。">
+                  <span class="pane-avatar is-teal">微</span>
+                  <span class="pane-copy">
+                    <strong>微信小程序开发专家</strong>
+                    <small>精通微信小程序原生开发框架与微信生态，覆盖组件、接口与审核规范。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+                <label class="pane-card" for="expert-godot" onclick="pickExpert('expert-godot', this.dataset.prompt)" data-prompt="帮我写一个 Godot 4 的角色控制脚本，包含移动、跳跃与动画切换。">
+                  <span class="pane-avatar is-red">G</span>
+                  <span class="pane-copy">
+                    <strong>Godot游戏脚本工程师</strong>
+                    <small>精通GDScript 2.0和Godot 4节点架构。</small>
+                  </span>
+                  <span class="pane-card-check">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#check"></use>
+                    </svg>
+                  </span>
+                </label>
+              </div>
+
+              <div class="pane-list expert-team-list">
+                <div class="pane-card">
+                  <span class="pane-avatar is-teal">产</span>
+                  <span class="pane-copy">
+                    <strong>产品研发专家团</strong>
+                    <small>产品、设计、研发三位一体，从洞察到上线全流程覆盖。</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-blue">数</span>
+                  <span class="pane-copy">
+                    <strong>数据洞察专家团</strong>
+                    <small>数据清洗、指标建模与可视化解读，一站式产出分析结论。</small>
+                  </span>
+                </div>
+              </div>
+
+              <div class="pane-manage">
+                <a class="pane-manage-btn is-primary" href="./discover.html#disc-experts">召唤专家</a>
+              </div>
+
+              <div class="mock-keyboard" aria-hidden="true">
+                <div class="mock-kb-suggest">我 你 好 嗯 哦 是 这 哈哈</div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">123</span>
+                  <span>，。？！</span>
+                  <span>ABC</span>
+                  <span>DEF</span>
+                  <span class="is-fn">⌫</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">#@¥</span>
+                  <span>GHI</span>
+                  <span>JKL</span>
+                  <span>MNO</span>
+                  <span class="is-fn">⇧</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">ABC</span>
+                  <span>PQRS</span>
+                  <span>TUV</span>
+                  <span>WXYZ</span>
+                  <span class="is-enter">↵</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">😊</span>
+                  <span class="is-wide">选拼音</span>
+                  <span class="is-space">空格</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="composer-pane composer-pane-list" id="composer-pane-skills">
+
+              <div class="pane-search-bar">
+                <label class="pane-search-field">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#search"></use>
+                  </svg>
+                  <input type="text" id="skill-search-input" placeholder="搜索技能" aria-label="搜索技能" />
+                </label>
+                <label class="pane-search-cancel" for="cv-skills" role="button" tabindex="0">取消</label>
+              </div>
+              <div class="pane-head">
+                <label class="pane-back" for="cv-attach" role="button" tabindex="0" aria-label="返回">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <h2>技能</h2>
+                <span class="pane-head-actions">
+                  <label class="pane-action" for="cv-search-skills" role="button" tabindex="0" aria-label="搜索技能">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#search"></use>
+                    </svg>
+                  </label>
+                  <label class="pane-action" for="cv-closed" role="button" tabindex="0" aria-label="关闭">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#x"></use>
+                    </svg>
+                  </label>
+                </span>
+              </div>
+              <div class="pane-list">
+                <div class="pane-card">
+                  <span class="pane-avatar is-red">发</span>
+                  <span class="pane-copy">
+                    <strong>发布为应用</strong>
+                    <small>Publish generated content or a local project as an app.</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-red">S</span>
+                  <span class="pane-copy">
+                    <strong>skill-creator</strong>
+                    <small>Guide for creating effective skills. This skill helps you author, test and ship new skills.</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-amber">W</span>
+                  <span class="pane-copy">
+                    <strong>workbuddy-finance-skill</strong>
+                    <small>The primary entry point for finance, investment and market analysis.</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-teal">W</span>
+                  <span class="pane-copy">
+                    <strong>workbuddy-local-office-edit</strong>
+                    <small>Read and edit local Office/WPS files in real time.</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-red">W</span>
+                  <span class="pane-copy">
+                    <strong>workbuddy-pdf</strong>
+                    <small>阅读理解 PDF，提取文字、表格和图片，结合上下文回答问题。</small>
+                  </span>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-amber">W</span>
+                  <span class="pane-copy">
+                    <strong>weixinpay-feedback</strong>
+                    <small>收集并整理微信支付相关反馈，生成结构化问题清单。</small>
+                  </span>
+                </div>
+              </div>
+
+              <div class="pane-manage">
+                <a class="pane-manage-btn" href="./discover.html#disc-skills">管理技能</a>
+              </div>
+
+              <div class="mock-keyboard" aria-hidden="true">
+                <div class="mock-kb-suggest">我 你 好 嗯 哦 是 这 哈哈</div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">123</span><span>，。？！</span><span>ABC</span><span>DEF</span><span class="is-fn">⌫</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">#@¥</span><span>GHI</span><span>JKL</span><span>MNO</span><span class="is-fn">⇧</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">ABC</span><span>PQRS</span><span>TUV</span><span>WXYZ</span><span class="is-enter">↵</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">😊</span><span class="is-wide">选拼音</span><span class="is-space">空格</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="composer-pane composer-pane-list" id="composer-pane-connectors">
+
+              <div class="pane-search-bar">
+                <label class="pane-search-field">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#search"></use>
+                  </svg>
+                  <input type="text" id="connector-search-input" placeholder="搜索连接器" aria-label="搜索连接器" />
+                </label>
+                <label class="pane-search-cancel" for="cv-connectors" role="button" tabindex="0">取消</label>
+              </div>
+
+              <div class="pane-head">
+                <label class="pane-back" for="cv-attach" role="button" tabindex="0" aria-label="返回">
+                  <svg class="icon" aria-hidden="true" focusable="false">
+                    <use href="./omnix-icons.svg#chevron-right"></use>
+                  </svg>
+                </label>
+                <h2>连接器</h2>
+                <span class="pane-head-actions">
+                  <label class="pane-action" for="cv-search-connectors" role="button" tabindex="0" aria-label="搜索连接器">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#search"></use>
+                    </svg>
+                  </label>
+                  <label class="pane-action" for="cv-closed" role="button" tabindex="0" aria-label="关闭">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#x"></use>
+                    </svg>
+                  </label>
+                </span>
+              </div>
+              <div class="pane-list">
+                <div class="pane-card">
+                  <span class="pane-avatar is-teal">飞</span>
+                  <span class="pane-copy">
+                    <strong>飞书</strong>
+                    <small>飞书官方 CLI 套件，覆盖消息、邮件、日历与多维表格。</small>
+                  </span>
+                  <label class="switch">
+                    <input type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-green">企</span>
+                  <span class="pane-copy">
+                    <strong>企业微信</strong>
+                    <small>企业微信官方 CLI 套件，覆盖消息、通讯录与应用管理。</small>
+                  </span>
+                  <label class="switch">
+                    <input type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div class="pane-card">
+                  <span class="pane-avatar is-green">ima</span>
+                  <span class="pane-copy">
+                    <strong>ima</strong>
+                    <small>腾讯AI知识管家，连接后支持搜索与问答企业知识库。</small>
+                  </span>
+                  <label class="switch">
+                    <input type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+              <p class="pane-footnote">请前往电脑端「专家·技能·连接器」中添加更多连接器</p>
+              <div class="pane-manage">
+                <a class="pane-manage-btn" href="./discover.html#disc-connectors">管理连接器</a>
+              </div>              <div class="mock-keyboard" aria-hidden="true">
+                <div class="mock-kb-suggest">我 你 好 嗯 哦 是 这 哈哈</div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">123</span><span>，。？！</span><span>ABC</span><span>DEF</span><span class="is-fn">⌫</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">#@¥</span><span>GHI</span><span>JKL</span><span>MNO</span><span class="is-fn">⇧</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">ABC</span><span>PQRS</span><span>TUV</span><span>WXYZ</span><span class="is-enter">↵</span>
+                </div>
+                <div class="mock-kb-row">
+                  <span class="is-fn">😊</span><span class="is-wide">选拼音</span><span class="is-space">空格</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
 
         <nav class="tabbar" aria-label="底部导航">
           <a class="tabbar-item is-active" href="./index.html" aria-current="page">
@@ -568,7 +1459,7 @@
             <svg class="icon" aria-hidden="true" focusable="false">
               <use href="./omnix-icons.svg#compass"></use>
             </svg>
-            <span>发现</span>
+            <span>资源</span>
           </a>
           <a class="tabbar-item" href="./profile.html">
             <svg class="icon" aria-hidden="true" focusable="false">
@@ -624,5 +1515,289 @@
         </div>
       </main>
     </div>
-  </body>
-</html>
+    <script>
+      var promptField = document.getElementById("task-prompt");
+
+      function fillPrompt(text) {
+        promptField.value = text;
+        promptField.focus();
+        promptField.setSelectionRange(text.length, text.length);
+      }
+
+      function pickExpert(id, prompt) {
+        var expert = document.getElementById(id);
+        var closed = document.getElementById("cv-closed");
+        if (expert) expert.checked = true;
+        if (closed) closed.checked = true;
+        if (prompt) fillPrompt(prompt);
+      }
+
+      var laptopOption = document.getElementById("device-laptop").closest(".device-option");
+
+      laptopOption.addEventListener("click", function () {
+        document.getElementById("offline-alert").checked = true;
+        document.getElementById("offline-dismiss").checked = false;
+      });
+
+      function closeDevicePicker() {
+        document.getElementById("pick-device-toggle").checked = false;
+      }
+
+      document.getElementById("run-device-laptop").closest(".pick-option").addEventListener("click", function () {
+        document.getElementById("device-laptop").checked = true;
+        document.getElementById("run-device-laptop").checked = true;
+        document.getElementById("offline-alert").checked = true;
+        document.getElementById("offline-dismiss").checked = false;
+        closeDevicePicker();
+      });
+
+      document.getElementById("run-device-cloud").closest(".pick-option").addEventListener("click", function () {
+        document.getElementById("device-cloud").checked = true;
+        document.getElementById("offline-alert").checked = false;
+        closeDevicePicker();
+      });
+
+      ["device-cloud", "device-zhaonan"].forEach(function (id) {
+        document.getElementById(id).closest(".device-option").addEventListener("click", function () {
+          document.getElementById("run-device-" + (id === "device-cloud" ? "cloud" : "zhaonan")).checked = true;
+          document.getElementById("offline-alert").checked = false;
+        });
+      });
+
+      document.getElementById("offline-switch-cloud").addEventListener("click", function () {
+        document.getElementById("device-cloud").checked = true;
+        document.getElementById("run-device-cloud").checked = true;
+        document.getElementById("offline-alert").checked = false;
+        document.getElementById("offline-dismiss").checked = false;
+        document.getElementById("device-sheet-toggle").checked = false;
+        document.getElementById("run-settings-toggle").checked = false;
+        document.getElementById("pick-device-toggle").checked = false;
+        document.getElementById("pick-workspace-toggle").checked = false;
+        document.getElementById("pick-permission-toggle").checked = false;
+      });
+
+      document.getElementById("run-device-zhaonan").closest(".pick-option").addEventListener("click", function () {
+        document.getElementById("run-device-laptop").checked = false;
+        document.getElementById("device-zhaonan").checked = true;
+        document.getElementById("offline-alert").checked = false;
+        closeDevicePicker();
+      });
+
+      var newProjectName = document.getElementById("new-project-name");
+      var newProjectSubmit = document.getElementById("new-project-submit");
+
+      newProjectName.addEventListener("input", function () {
+        newProjectSubmit.disabled = newProjectName.value.trim() === "";
+      });
+
+      newProjectSubmit.addEventListener("click", function () {
+        var name = newProjectName.value.trim();
+        if (!name) return;
+        var list = document.querySelector(".pick-list[aria-label='选择项目']");
+        var created = document.createElement("label");
+        created.className = "pick-option";
+        created.innerHTML =
+          '<svg class="icon" aria-hidden="true" focusable="false"><use href="./omnix-icons.svg#folder"></use></svg>' +
+          '<span class="pick-name"></span>';
+        created.querySelector(".pick-name").textContent = name;
+        list.insertBefore(created, list.querySelector(".pick-create"));
+        document.getElementById("new-project-toggle").checked = false;
+        newProjectName.value = "";
+        newProjectSubmit.disabled = true;
+      });
+
+      var actionToggle = document.getElementById("task-action-toggle");
+      var actionPopover = document.getElementById("task-action-popover");
+      var renameToggle = document.getElementById("task-rename-toggle");
+      var deleteToggle = document.getElementById("task-delete-toggle");
+      var renameInput = document.getElementById("rename-input");
+      var pinnedGroup = document.getElementById("pinned-group");
+      var pinnedList = document.getElementById("pinned-list");
+      var pinnedCount = document.getElementById("pinned-count");
+      var pinnedProjectsGroup = document.getElementById("pinned-projects-group");
+      var pinnedProjects = document.getElementById("pinned-projects");
+      var pinLabel = document.getElementById("action-pin-label");
+      var currentTarget = null;
+      var longPressTimer = null;
+
+      function updatePinnedCount() {
+        var n = pinnedList.children.length;
+        pinnedCount.textContent = "(" + n + ")";
+        pinnedGroup.hidden = n === 0;
+        pinnedProjectsGroup.hidden = pinnedProjects.children.length === 0;
+      }
+
+      function targetLabel(el) {
+        return el.dataset.project !== undefined
+          ? el.querySelector("span").textContent.trim()
+          : el.textContent.trim();
+      }
+
+      function openTaskActions(el) {
+        currentTarget = el;
+        pinLabel.textContent = el.dataset.pinned ? "取消置顶" : "置顶";
+        var drawer = document.querySelector(".side-drawer");
+        var drawerRect = drawer.getBoundingClientRect();
+        var rect = el.getBoundingClientRect();
+        actionPopover.hidden = false;
+        var popRect = actionPopover.getBoundingClientRect();
+        var top = rect.bottom + 6 - drawerRect.top + drawer.scrollTop;
+        if (rect.bottom + popRect.height + 12 > window.innerHeight) {
+          top = rect.top - popRect.height - 6 - drawerRect.top + drawer.scrollTop;
+        }
+        var left = Math.min(
+          rect.left - drawerRect.left + 8,
+          drawerRect.width - popRect.width - 12
+        );
+        actionPopover.style.top = Math.max(8, top) + "px";
+        actionPopover.style.left = Math.max(8, left) + "px";
+        actionToggle.checked = true;
+      }
+
+      function closeTaskActions() {
+        actionPopover.hidden = true;
+        actionToggle.checked = false;
+      }
+
+      function bindLongPress(el) {
+        el.addEventListener("pointerdown", function () {
+          longPressTimer = setTimeout(function () {
+            openTaskActions(el);
+          }, 480);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (evt) {
+          el.addEventListener(evt, function () {
+            clearTimeout(longPressTimer);
+          });
+        });
+        el.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+          openTaskActions(el);
+        });
+      }
+
+      document
+        .querySelectorAll(".drawer-task-list a, .drawer-project-tasks a, .drawer-project-head")
+        .forEach(bindLongPress);
+
+      document.addEventListener("click", function (e) {
+        if (actionPopover.hidden) return;
+        if (actionPopover.contains(e.target)) return;
+        closeTaskActions();
+      });
+
+      document.getElementById("action-pin").addEventListener("click", function () {
+        if (!currentTarget) return;
+        var isProject = currentTarget.dataset.project !== undefined;
+        var pinnedHome = isProject ? pinnedProjects : pinnedList;
+        if (currentTarget.dataset.pinned) {
+          delete currentTarget.dataset.pinned;
+          if (isProject) {
+            document
+              .querySelector(".drawer-space:not(#pinned-projects)")
+              .appendChild(currentTarget.closest(".drawer-project"));
+          } else if (currentTarget.dataset.homeId) {
+            var home = document.getElementById(currentTarget.dataset.homeId);
+            if (home) home.appendChild(currentTarget);
+            delete currentTarget.dataset.homeId;
+          } else {
+            document.getElementById("session-list").appendChild(currentTarget);
+          }
+        } else {
+          var list = currentTarget.closest(".drawer-project-tasks, .drawer-task-list");
+          if (list && list.id) currentTarget.dataset.homeId = list.id;
+          currentTarget.dataset.pinned = "true";
+          pinnedHome.appendChild(
+            isProject ? currentTarget.closest(".drawer-project") : currentTarget
+          );
+        }
+        updatePinnedCount();
+        closeTaskActions();
+      });
+
+      document.getElementById("action-archive").addEventListener("click", function () {
+        if (!currentTarget) return;
+        if (currentTarget.dataset.project !== undefined) {
+          currentTarget.closest(".drawer-project").remove();
+        } else {
+          currentTarget.remove();
+        }
+        updatePinnedCount();
+        closeTaskActions();
+      });
+
+      document.getElementById("action-delete").addEventListener("click", function () {
+        if (!currentTarget) return;
+        document.getElementById("delete-desc").textContent =
+          "永久删除“" + targetLabel(currentTarget) + "”后，其消息、附件和任务数据将无法恢复。OmniX 管理的会话私有目录也会被删除。";
+        closeTaskActions();
+        deleteToggle.checked = true;
+      });
+
+      document.getElementById("delete-confirm").addEventListener("click", function () {
+        if (currentTarget) {
+          if (currentTarget.dataset.project !== undefined) {
+            currentTarget.closest(".drawer-project").remove();
+          } else {
+            currentTarget.remove();
+          }
+        }
+        updatePinnedCount();
+        deleteToggle.checked = false;
+      });
+
+      document.getElementById("action-rename").addEventListener("click", function () {
+        if (!currentTarget) return;
+        renameInput.value = targetLabel(currentTarget);
+        closeTaskActions();
+        renameToggle.checked = true;
+        renameInput.focus();
+      });
+
+      document.getElementById("rename-submit").addEventListener("click", function () {
+        var value = renameInput.value.trim();
+        if (currentTarget && value) {
+          if (currentTarget.dataset.project !== undefined) {
+            currentTarget.querySelector("span").textContent = value;
+          } else {
+            currentTarget.textContent = value;
+          }
+        }
+        renameToggle.checked = false;
+      });
+      [["cv-search", "expert-search-input"], ["cv-search-skills", "skill-search-input"], ["cv-search-connectors", "connector-search-input"]].forEach(function (pair) {
+        document.querySelector('label[for="' + pair[0] + '"]').addEventListener("click", function () {
+          setTimeout(function () {
+            document.getElementById(pair[1]).focus();
+          }, 260);
+        });
+      });
+
+      var params = new URLSearchParams(location.search);
+      var presetExpert = params.get("expert");
+      var presetTeam = params.get("team");
+      var presetPrompt = params.get("prompt");
+      if (presetExpert) {
+        var cards = document.querySelectorAll(".pane-card[for]");
+        for (var i = 0; i < cards.length; i++) {
+          if (cards[i].querySelector(".pane-copy strong").textContent.trim() === presetExpert) {
+            document.getElementById(cards[i].getAttribute("for")).checked = true;
+            break;
+          }
+        }
+      }
+      if (presetTeam) {
+        document.querySelector(".composer-chips").style.display = "block";
+        document.getElementById("team-chip").style.display = "inline-flex";
+        document.getElementById("team-chip-name").textContent = presetTeam;
+      }
+      if (presetPrompt) {
+        promptField.value = presetPrompt;
+      }
+
+      document.querySelectorAll("#session-list a.is-unread").forEach(function (link) {
+        link.addEventListener("click", function () {
+          link.classList.remove("is-unread", "is-done");
+        });
+      });
+    </script>
