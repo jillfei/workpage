@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f5" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="OMNIX 存储空间，查看并清理缓存、对话数据与产物文件。" />
+    <title>存储空间 · OMNIX</title>
+    <link rel="icon" href="data:," />
+    <script src="../style/js/iconify-icon.min.js"></script>
+    <style>
+:root {
+  --bg: #f4f5f5;
+  --surface: #ffffff;
+  --surface-soft: #eff1f1;
+  --surface-raised: #fafafa;
+  --ink: #191b1c;
+  --ink-2: #565b5e;
+  --ink-3: #969b9e;
+  --line: #e8eaea;
+  --line-strong: #dadddd;
+  --teal: #0fbaa0;
+  --teal-dark: #078875;
+  --red: #c65757;
+  --red-dark: #a84848;
+  --shadow-sm: 0 5px 18px rgba(26, 29, 30, 0.055);
+  --shadow-md: 0 18px 48px rgba(26, 29, 30, 0.12);
+  --header-h: 72px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  height: 100%;
+  background: #e8e9ea;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  color: var(--ink);
+  background: #e8e9ea;
+  font-family:
+    "Segoe UI Variable Text",
+    "SF Pro Text",
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+iconify-icon {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-page {
+  height: 100%;
+  overflow: hidden;
+  background: #e8e9ea;
+}
+
+.mobile-stage {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  width: min(430px, 100vw);
+  height: min(900px, calc(100dvh - 32px));
+  min-height: 620px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+
+.app-shell::after {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+.app-header {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  min-height: var(--header-h);
+  flex: 0 0 auto;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: var(--bg);
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+}
+
+.header-brand {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.header-title {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 740;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.icon-button:hover {
+  background: var(--surface-soft);
+}
+
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+.icon-button .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 16px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.app-content::-webkit-scrollbar {
+  width: 3px;
+}
+
+.app-content::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  animation: page-in 180ms ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Storage summary */
+
+.storage-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 2px 18px;
+}
+
+.storage-summary-label {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.storage-summary-value {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.clear-all-btn {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 680;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.clear-all-btn:hover {
+  background: #303435;
+}
+
+.clear-all-btn:active {
+  transform: scale(0.98);
+}
+
+/* Storage list */
+
+.storage-card {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.storage-item {
+  padding: 16px;
+}
+
+.storage-item + .storage-item {
+  border-top: 1px solid var(--line);
+}
+
+.storage-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.storage-item-title {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.storage-item-size {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 740;
+  letter-spacing: -0.01em;
+}
+
+.storage-item-desc {
+  margin-top: 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.clear-btn {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 640;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.clear-btn:hover {
+  background: var(--surface-soft);
+}
+
+.clear-btn:active {
+  transform: scale(0.98);
+}
+
+.clear-btn:disabled,
+.clear-all-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clear-btn:disabled:hover,
+.clear-all-btn:disabled:hover {
+  background: var(--surface);
+}
+
+.clear-all-btn:disabled:hover {
+  background: var(--ink);
+}
+
+/* Confirm popover */
+
+[popover] {
+  width: min(320px, calc(100vw - 48px));
+  padding: 0;
+  border: 0;
+  margin: auto;
+  overflow: visible;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+}
+
+[popover]::backdrop {
+  background: rgba(19, 22, 23, 0.4);
+  backdrop-filter: blur(3px);
+}
+
+.confirm-card {
+  padding: 22px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(20, 23, 24, 0.28);
+  text-align: center;
+}
+
+.confirm-title {
+  font-size: 16px;
+  font-weight: 740;
+}
+
+.confirm-desc {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.confirm-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 660;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.confirm-btn:active {
+  transform: scale(0.98);
+}
+
+.confirm-cancel {
+  background: var(--surface-soft);
+  color: var(--ink-2);
+}
+
+.confirm-cancel:hover {
+  background: var(--line);
+}
+
+.confirm-ok {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.confirm-ok:hover {
+  background: var(--red-dark);
+}
+
+@media (max-width: 540px) {
+  .mobile-stage {
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-shell::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+    </style>
+  </head>
+  <body class="app-page">
+    <div class="mobile-stage">
+      <main class="app-shell">
+        <header class="app-header">
+          <div class="header-leading">
+            <a class="icon-button" href="./profile.html" aria-label="返回我的">
+              <iconify-icon class="icon" icon="lucide:chevron-left"></iconify-icon>
+            </a>
+          </div>
+          <div class="header-brand">
+            <span class="header-title">存储空间</span>
+          </div>
+          <div class="header-trailing"></div>
+        </header>
+
+        <section class="app-content" aria-label="存储空间">
+          <div class="page">
+            <div class="storage-summary">
+              <div class="storage-summary-info">
+                <span class="storage-summary-label">OmniX占用空间</span>
+                <strong class="storage-summary-value" id="total-size">21.72 MB</strong>
+              </div>
+              <button class="clear-all-btn" type="button" id="clear-all" data-target="all">
+                全部清除
+              </button>
+            </div>
+
+            <div class="storage-card">
+              <div class="storage-item" data-key="cache">
+                <div class="storage-item-head">
+                  <div class="storage-item-info">
+                    <span class="storage-item-title">缓存</span>
+                    <span class="storage-item-size">12.90 MB</span>
+                  </div>
+                  <button class="clear-btn" type="button" data-target="cache">清除</button>
+                </div>
+                <p class="storage-item-desc">
+                  应用运行产生的临时数据，包括接口缓存、预览缓存与附件缓存。清理后不影响正常使用。
+                </p>
+              </div>
+
+              <div class="storage-item" data-key="cloud">
+                <div class="storage-item-head">
+                  <div class="storage-item-info">
+                    <span class="storage-item-title">云端对话数据</span>
+                    <span class="storage-item-size">1011 KB</span>
+                  </div>
+                  <button class="clear-btn" type="button" data-target="cloud">清除</button>
+                </div>
+                <p class="storage-item-desc">
+                  本机保存的云端对话事件与相关缓存。清理后再次打开会话时会从服务器重新同步。
+                </p>
+              </div>
+
+              <div class="storage-item" data-key="local">
+                <div class="storage-item-head">
+                  <div class="storage-item-info">
+                    <span class="storage-item-title">本机对话数据</span>
+                    <span class="storage-item-size">5.23 MB</span>
+                  </div>
+                  <button class="clear-btn" type="button" data-target="local">清除</button>
+                </div>
+                <p class="storage-item-desc">仅保存在本机的对话记录。清理后无法从云端恢复。</p>
+              </div>
+
+              <div class="storage-item" data-key="download">
+                <div class="storage-item-head">
+                  <div class="storage-item-info">
+                    <span class="storage-item-title">下载的产物文件</span>
+                    <span class="storage-item-size">2.60 MB</span>
+                  </div>
+                  <button class="clear-btn" type="button" data-target="download">清除</button>
+                </div>
+                <p class="storage-item-desc">
+                  从沙箱下载的预览与产物文件。清理后再次预览时需要重新下载。
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="confirm-pop" id="clear-confirm" popover>
+          <div class="confirm-card" role="alertdialog" aria-labelledby="confirm-title">
+            <h3 class="confirm-title" id="confirm-title">确认清除</h3>
+            <p class="confirm-desc" id="confirm-desc">清除后将释放对应空间，此操作不可恢复。</p>
+            <div class="confirm-actions">
+              <button class="confirm-btn confirm-cancel" type="button" id="confirm-cancel">
+                取消
+              </button>
+              <button class="confirm-btn confirm-ok" type="button" id="confirm-ok">
+                确认清除
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var items = {
+          cache: { name: "缓存", kb: 13209.6 },
+          cloud: { name: "云端对话数据", kb: 1011 },
+          local: { name: "本机对话数据", kb: 5355.52 },
+          download: { name: "下载的产物文件", kb: 2662.4 }
+        };
+
+        var pop = document.getElementById("clear-confirm");
+        var titleEl = document.getElementById("confirm-title");
+        var descEl = document.getElementById("confirm-desc");
+        var pending = null;
+
+        function fmt(kb) {
+          if (kb >= 1024) return (kb / 1024).toFixed(2) + " MB";
+          return Math.round(kb) + " KB";
+        }
+
+        function totalKb() {
+          var t = 0;
+          for (var k in items) t += items[k].kb;
+          return t;
+        }
+
+        function render() {
+          Object.keys(items).forEach(function (k) {
+            var sizeEl = document.querySelector('.storage-item[data-key="' + k + '"] .storage-item-size');
+            if (sizeEl) sizeEl.textContent = fmt(items[k].kb);
+            var btn = document.querySelector('.clear-btn[data-target="' + k + '"]');
+            if (btn) btn.disabled = items[k].kb <= 0;
+          });
+          document.getElementById("total-size").textContent = fmt(totalKb());
+          document.getElementById("clear-all").disabled = totalKb() <= 0;
+        }
+
+        function openPop() {
+          if (pop.showPopover) pop.showPopover();
+          else pop.setAttribute("open", "");
+        }
+
+        function closePop() {
+          if (pop.hidePopover) pop.hidePopover();
+          else pop.removeAttribute("open");
+        }
+
+        function openConfirm(target) {
+          pending = target;
+          if (target === "all") {
+            titleEl.textContent = "确认清除全部数据？";
+            descEl.textContent = "将清除缓存、对话数据与产物文件，共释放 " + fmt(totalKb()) + "，此操作不可恢复。";
+          } else {
+            var it = items[target];
+            titleEl.textContent = "确认清除" + it.name + "？";
+            descEl.textContent = "清除后将释放 " + fmt(it.kb) + "，此操作不可恢复。";
+          }
+          openPop();
+        }
+
+        document.querySelectorAll("[data-target]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.disabled) return;
+            openConfirm(btn.getAttribute("data-target"));
+          });
+        });
+
+        document.getElementById("confirm-ok").addEventListener("click", function () {
+          if (pending === "all") {
+            Object.keys(items).forEach(function (k) {
+              items[k].kb = 0;
+            });
+          } else if (pending) {
+            items[pending].kb = 0;
+          }
+          render();
+          closePop();
+          pending = null;
+        });
+
+        document.getElementById("confirm-cancel").addEventListener("click", function () {
+          closePop();
+          pending = null;
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

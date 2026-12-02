@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>个人助手</title>
+<style>
+/* ============ 基础 ============ */
+:root{
+  --bg:#f7f7f8;
+  --user-bubble:#dce1f4;
+  --bot-bubble:#efeff0;
+  --text-1:#1a1a1a;
+  --text-2:#2b2b2b;
+  --text-3:#9aa0a6;
+  --text-4:#b0b4ba;
+  --border:#e5e7eb;
+  --border-2:#ececec;
+  --blue:#3b82f6;
+  --blue-deep:#2563eb;
+  --green:#07c160;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;color:var(--text-1);background:var(--bg);overflow:hidden;
+  max-width:100vw;
+}
+button{font-family:inherit;border:none;background:transparent;cursor:pointer;color:inherit}
+svg{display:block}
+input,textarea{font-family:inherit}
+
+#app{position:relative;height:100%;width:100%;max-width:540px;margin:0 auto;background:var(--bg);overflow:hidden}
+
+/* ============ 视图容器 ============ */
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);
+  transform:translateX(100%);transition:transform .28s ease;visibility:hidden;z-index:1}
+.view.active{transform:translateX(0);visibility:visible;z-index:2}
+#viewChat{transform:translateX(0);visibility:visible}
+#viewChat.slide-out{transform:translateX(-26%);visibility:visible}
+.view.no-anim{transition:none}
+
+/* ============ 聊天页头部 ============ */
+.chat-head{
+  flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(247,247,248,.92);
+  backdrop-filter:blur(12px);position:relative;z-index:5;
+}
+.back-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#333;flex:0 0 40px}
+.back-btn svg{width:22px;height:22px}
+.brand{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%) translateY(-1px);
+  display:flex;align-items:center;gap:10px;min-width:0;max-width:calc(100% - 128px);
+  padding:5px 12px 5px 10px;border:1px solid #e6e8ec;border-radius:14px;
+  background:linear-gradient(180deg,#fff,#f8f9fb);
+  box-shadow:0 4px 16px rgba(16,24,40,.12);
+  cursor:pointer;
+  transition:border-color .18s ease,box-shadow .2s ease,transform .16s ease;
+  margin-top: 5px;
+}
+
+.brand:active{transform:translate(-50%,-50%) scale(.97)}
+.brand:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.brand-icon{width:32px;height:32px;border-radius:9px;flex:0 0 32px;
+  background:linear-gradient(145deg,#2b3140,#171b25);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 2px rgba(255,255,255,.10);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand-icon svg{width:24px;height:24px}
+.brand-text{min-width:0}
+.brand-title{font-size:17px;font-weight:600;color:var(--text-1);line-height:1.25;
+  display:flex;align-items:center;gap:4px}
+.brand-title .title-arrow{color:#b4b9c1;font-size:17px;line-height:1;transition:transform .18s ease,color .18s ease}
+.brand:hover .title-arrow{transform:translateX(3px);color:var(--blue)}
+.brand-sub{font-size:12px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.hicon{width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:#5f646b}
+.hicon svg{width:21px;height:21px}
+
+/* ============ 消息流 ============ */
+.chat-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 16px;
+  display:flex;flex-direction:column;scrollbar-width:none}
+.chat-scroll::-webkit-scrollbar{display:none}
+.time-label{text-align:center;font-size:12px;color:var(--text-4);margin:8px 0 14px}
+.msg-row{display:flex;margin-bottom:14px}
+.msg-row.user{justify-content:flex-end}
+.msg-row.bot{justify-content:flex-start}
+.bubble{max-width:82%;padding:11px 14px;border-radius:16px;font-size:15.5px;line-height:1.6;color:var(--text-2);white-space:pre-wrap;word-break:break-word}
+.msg-row.user .bubble{background:var(--user-bubble);border-top-right-radius:6px}
+.msg-row.bot .bubble{background:var(--bot-bubble);border-top-left-radius:6px;max-width:86%}
+.bubble .wavy{ text-decoration:underline wavy #e06c57;text-underline-offset:3px}
+.wechat-src{display:inline-flex;align-items:center;width:17px;height:17px;color:var(--green);vertical-align:-3px;margin-right:4px}
+.wechat-src svg{width:17px;height:17px}
+
+.msg-status{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text-3);margin:-6px 0 8px}
+.msg-status svg{width:12px;height:12px}
+
+.file-card{align-self:flex-start;width:100%;max-width:100%;background:#fff;border:1px solid var(--border);
+  border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:11px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.file-icon{width:36px;height:36px;border-radius:9px;flex:0 0 36px;
+  background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.file-icon i{display:block;width:14px;height:2px;border-radius:1px;background:#fff}
+.file-icon i:nth-child(2){width:10px}
+.file-info{min-width:0}
+.file-name{font-size:13.5px;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-type{font-size:12px;color:var(--text-3);margin-top:2px}
+
+.task-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#fff;
+  border:1px solid var(--border);border-radius:12px;padding:9px 13px;font-size:14px;color:var(--text-1);
+  margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);max-width:100%}
+.task-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-chip .spin{width:14px;height:14px;flex:0 0 14px;color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.task-chip .chat-emoji{flex:0 0 auto}
+
+/* ============ 底部输入栏 ============ */
+.composer{flex:0 0 auto;background:#fff;border-top:1px solid var(--border-2);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px}
+.cmp-plus{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;color:#666}
+.cmp-plus svg{width:24px;height:24px}
+.cmp-input{flex:1;min-width:0;height:42px;border:1px solid var(--border);border-radius:21px;background:#f5f5f6;
+  display:flex;align-items:center;padding:0 15px;font-size:15px;color:var(--text-1);outline:none;
+  white-space:nowrap;overflow:hidden}
+.cmp-input.has-text{background:#fff}
+.cmp-input .ph{color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.cmp-input:empty::before{content:attr(data-ph);color:var(--text-3);font-size:14.5px;pointer-events:none}
+.cmp-mic{width:38px;height:40px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:#666}
+.cmp-mic svg{width:22px;height:22px}
+.cmp-send{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#c9cede;
+  display:flex;align-items:center;justify-content:center;transition:background .2s}
+.cmp-send.on{background:var(--user-bubble)}
+.cmp-send svg{width:19px;height:19px;color:#fff}
+
+/* ============ 工作台页 ============ */
+.wb-head{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;background:var(--bg);display:flex;align-items:center}
+.wb-head-spacer{flex:0 0 40px;margin-right:-10px}
+.wb-title{flex:1;text-align:center;font-size:22px;font-weight:700;color:var(--text-1)}
+.wb-config-btn{font-size:15px;font-weight:500;color:var(--text-1);padding:6px 2px 6px 12px}
+
+/* IM 频道卡片 */
+.im-card{background:#fff;border:1px solid var(--border);border-radius:14px;margin:12px 16px 0;padding:15px 16px 6px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.im-card-head{display:flex;align-items:center;justify-content:space-between}
+.im-card-title{font-size:16px;font-weight:600;color:var(--text-1);display:flex;align-items:center;gap:6px}
+.im-card-title svg{width:18px;height:18px;color:#6b7280}
+.im-go{font-size:14px;font-weight:500;color:var(--text-1);display:flex;align-items:center;gap:2px;padding:4px 0}
+.im-go svg{width:15px;height:15px;color:#9aa0a6}
+.im-card-desc{font-size:12.5px;color:var(--text-3);margin-top:6px;line-height:1.6}
+.im-bound{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #f2f2f4;margin-top:12px}
+.im-bound-icon{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:#fff;
+  display:flex;align-items:center;justify-content:center;flex:0 0 36px}
+.im-bound-icon svg{width:26px;height:26px}
+.im-bound-info{flex:1;min-width:0}
+.im-bound-name{font-size:14.5px;color:var(--text-2);font-weight:500}
+.im-bound-state{font-size:12px;color:#07a85a;margin-top:1px}
+.im-bound .unbind{font-size:13px;color:#e23b3b;padding:4px 8px}
+.im-empty{padding:14px 0 15px;border-top:1px solid #f2f2f4;margin-top:12px;
+  font-size:13px;color:var(--text-3);text-align:center}
+
+/* 分段控件 */
+.seg-wrap{padding:16px 16px 0}
+.seg{display:flex;background:#f4f4f5;border-radius:11px;padding:4px;gap:2px}
+.seg-item{flex:1;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14.5px;font-weight:600;color:#667085;transition:all .2s}
+.seg-item svg{width:16px;height:16px}
+.seg-item.active{background:#fff;color:var(--text-1);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg-panel{display:none}
+.seg-panel.active{display:block}
+
+/* 会话/产物列表 */
+.list{background:#fff;border-radius:14px;margin:12px 16px 0;padding:2px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.list-item{display:flex;align-items:center;gap:13px;padding:15px 16px;position:relative}
+.list-item:active{background:#f6f6f8}
+.list-item + .list-item::before{content:"";position:absolute;top:0;left:63px;right:0;height:1px;background:#f2f2f4}
+.li-icon{width:32px;height:32px;border-radius:50%;border:1.5px solid #c8ccd2;flex:0 0 32px;
+  display:flex;align-items:center;justify-content:center}
+.li-icon svg{width:17px;height:17px;color:#8a9099}
+.li-title{flex:1;min-width:0;font-size:15.5px;color:var(--text-2);font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-time{flex:0 0 auto;font-size:12px;color:var(--text-4)}
+.li-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:0 0 9px}
+.list-empty{text-align:center;color:var(--text-3);font-size:13px;padding:28px 0}
+
+/* ============ 任务会话页（复用聊天样式） ============ */
+.task-head{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;
+  display:flex;align-items:center;gap:8px;background:rgba(247,247,248,.92);backdrop-filter:blur(12px)}
+.task-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.task-title{font-size:16px;font-weight:600;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-sub{font-size:12px;color:var(--text-3);margin-top:1px}
+
+/* ============ 产物详情页 ============ */
+.prod-preview{margin:14px 16px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.pp-bar{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;background:#f4f4f5;border-bottom:1px solid var(--border-2)}
+.pp-dots{display:flex;gap:5px;flex:0 0 auto}
+.pp-dots i{width:9px;height:9px;border-radius:50%;background:#d6d9de}
+.pp-url{flex:1;min-width:0;height:22px;border-radius:6px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;padding:0 8px;font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-canvas{background:linear-gradient(180deg,#fafafb,#f1f2f4);padding:16px;display:flex;flex-direction:column;gap:10px}
+.pp-block{border-radius:6px;background:#fff;border:1px solid #eceef1}
+.prod-sec-title{margin:18px 16px 0;font-size:13px;font-weight:600;color:var(--text-3)}
+.prod-meta{background:#fff;border:1px solid var(--border);border-radius:14px;margin:8px 16px 0;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.pm-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px;position:relative}
+.pm-row + .pm-row::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:#f2f2f4}
+.pm-label{font-size:14px;color:var(--text-3);flex:0 0 auto}
+.pm-value{font-size:14px;color:var(--text-1);text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-actions{flex:0 0 auto;background:#fff;border-top:1px solid var(--border-2);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.pa-btn{flex:1;height:44px;border-radius:12px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--border);color:var(--text-1);background:#fff}
+.pa-btn svg{width:18px;height:18px}
+.pa-btn:active{background:#f6f6f8}
+.pa-btn.primary{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}
+.pa-btn.primary:active{background:#1d4fd7}
+
+/* ============ IM 绑定弹层（全屏） ============ */
+.sheet-mask{position:fixed;inset:0;z-index:500;background:rgba(31,35,41,.25);display:none;
+  align-items:flex-end;justify-content:center}
+.sheet-mask.open{display:flex}
+.sheet{width:100%;max-width:540px;background:#fff;border-radius:16px 16px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.sheet-grab{width:36px;height:4px;border-radius:2px;background:#e2e4e8;margin:0 auto 14px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.sheet-title{font-size:18px;font-weight:600;color:var(--text-1)}
+.sheet-close{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8f959e;margin:-8px -8px 0 0}
+.sheet-close svg{width:20px;height:20px}
+.sheet-tip{font-size:13px;color:#737a85;line-height:1.6;margin-top:6px}
+.channel-list{border:1px solid #ebecef;border-radius:14px;margin-top:18px;overflow:hidden}
+.channel-item{width:100%;min-height:66px;display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:left;border-bottom:1px solid #f0f1f3}
+.channel-item:last-child{border-bottom:none}
+.channel-item:active{background:#f7f8fa}
+.ch-icon{width:42px;height:42px;border-radius:11px;border:1px solid #dfe1e6;background:#fff;
+  display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.ch-icon svg{width:27px;height:27px}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:15px;font-weight:500;color:var(--text-2)}
+.ch-state{font-size:12px;color:var(--text-3);margin-top:1px}
+.ch-state.ok{color:#07a85a}
+.ch-bind{font-size:14px;color:var(--text-2);display:flex;align-items:center;gap:4px}
+.ch-bind svg{width:14px;height:14px;color:#6b7078}
+.channel-item.bound .ch-bind{color:#e23b3b;border:1px solid #f3c4c4;border-radius:7px;padding:4px 10px;background:#fffafa}
+.channel-item.bound:active .ch-bind{color:#fff;background:#f53f3f;border-color:#f53f3f}
+.soon-tag{font-size:11px;color:var(--text-3);border:1px solid var(--border);border-radius:5px;padding:2px 6px;margin-left:6px}
+
+/* 绑定视图 */
+.bind-view{display:none;flex-direction:column;align-items:center;min-height:300px}
+.sheet.binding .list-view{display:none}
+.sheet.binding .bind-view{display:flex}
+.bind-prompt{font-size:17px;color:var(--text-1);margin-top:22px;font-weight:500}
+.qr-box{width:196px;height:196px;margin-top:26px;border:1px solid var(--border);border-radius:12px;padding:6px;
+  display:flex;align-items:center;justify-content:center;background:#fff}
+.qr-canvas{width:184px;height:184px;image-rendering:pixelated}
+.bind-success{width:196px;height:196px;margin-top:26px;border-radius:12px;border:1px solid #d9eee0;
+  background:#f6fffa;display:none;flex-direction:column;align-items:center;justify-content:center;color:#07a85a}
+.sheet.bound .qr-box,.sheet.bound .bind-back{display:none}
+.sheet.bound .bind-success{display:flex}
+.bind-success svg{width:52px;height:52px}
+.bind-success span{margin-top:10px;font-size:15px;font-weight:500;color:var(--text-2)}
+.bind-back{margin-top:24px;background:#e5e6e8;color:#3d424a;border-radius:8px;padding:8px 22px;font-size:14px}
+.bind-back:active{background:#d9dce0}
+
+/* 解绑确认 */
+.confirm-mask{position:fixed;inset:0;z-index:600;background:rgba(31,35,41,.3);display:none;
+  align-items:center;justify-content:center;padding:32px}
+.confirm-mask.open{display:flex}
+.confirm{width:100%;max-width:320px;background:#fff;border-radius:14px;padding:22px 22px 18px}
+.confirm-title{font-size:17px;font-weight:600;color:var(--text-1)}
+.confirm-copy{font-size:13.5px;color:#737a85;line-height:1.7;margin-top:10px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.cbtn{border-radius:8px;padding:8px 16px;font-size:14px;border:1px solid var(--border);color:#4e5969}
+.cbtn:active{background:#f7f8fa}
+.cbtn.danger{background:#f53f3f;border-color:#f53f3f;color:#fff}
+.cbtn.danger:active{background:#e03e3e}
+
+/* 历史提问抽屉 */
+.hist-search{margin-top:14px;display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--border);
+  border-radius:10px;background:#f5f5f6;padding:0 12px}
+.hist-search svg{width:16px;height:16px;color:var(--text-3);flex:0 0 16px}
+.hist-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--text-1)}
+.hist-search input::placeholder{color:var(--text-3)}
+.hist-list{margin-top:12px;border-top:1px solid #f2f2f4}
+.hist-item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #f2f2f4}
+.hist-item:active{background:#f7f8fa}
+.hist-item .hi-icon{width:17px;height:17px;flex:0 0 17px;color:#9aa0a6;
+  display:flex;align-items:center;justify-content:center}
+.hist-item .hi-icon svg{width:17px;height:17px}
+.hist-item .hi-text{flex:1;min-width:0;font-size:15px;color:var(--text-2);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist-item .hi-time{flex:0 0 auto;font-size:12px;color:var(--text-4)}
+.hist-empty{text-align:center;color:var(--text-3);font-size:13px;padding:34px 0 22px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(8px);z-index:900;
+  background:rgba(30,34,48,.88);color:#fff;font-size:13.5px;padding:9px 18px;border-radius:9px;
+  opacity:0;pointer-events:none;transition:all .22s;max-width:78vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 视图一：个人助手 会话页 ============ -->
+  <section class="view active" id="viewChat">
+    <header class="chat-head">
+      <button class="back-btn" id="btnBackHome" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="brand brand-entry" id="brandEntry" role="button" tabindex="0" aria-label="进入助手工作台">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="11" rx="3.5" fill="#3b82f6"/><circle cx="9.5" cy="13" r="1.4" fill="#fff"/><circle cx="14.5" cy="13" r="1.4" fill="#fff"/><path d="M12 8V4.6" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.6" fill="#3b82f6"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">个人助手<span class="title-arrow">›</span></div>
+          <div class="brand-sub">跟进你的所有任务</div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="hicon" id="btnHistory" aria-label="历史提问">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 15 14"/></svg>
+        </button>
+        <button class="hicon" id="btnReset" aria-label="重置个人助手">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="time-label" id="chatTime">2026/11/16 18:07</div>
+
+      <div class="msg-row bot"><div class="bubble">嗨，我是您的个人助手！
+想做什么事，直接跟我说！改代码、修 bug、审 PR、查资料，这些我都接得住。你专心做你的，有进展或需要你拿主意的事，我会回来找你。</div></div>
+
+      <div class="msg-row user"><div class="bubble">一句话讲一下什么是个人助理</div></div>
+
+      <div class="msg-row bot"><div class="bubble">个人助理就是那个替你记事、替你排时间、把活儿派出去再催回来的人——它不亲自干，但保证每件事都有人干、有结果、有回话。</div></div>
+
+      <div class="file-card">
+        <div class="file-icon"><i></i><i></i></div>
+        <div class="file-info"><div class="file-name">service.html</div><div class="file-type">HTML · 2.4 KB</div></div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon"><i></i><i></i></div>
+        <div class="file-info"><div class="file-name">privacy.html</div><div class="file-type">HTML · 3.1 KB</div></div>
+      </div>
+
+      <div class="msg-row user"><div class="bubble"><span class="wechat-src" title="来源微信"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.1 4.1C7.1 4.1 3 7.4 3 11.4c0 2.2 1.2 4.1 3.1 5.4l-.8 2.4 2.7-1.4c1.2.4 2.6.7 4.1.7.4 0 .8 0 1.2-.1a6.1 6.1 0 0 1-.5-2.3c0-3.3 3.2-6 7.1-6 .3 0 .5 0 .8.1C20 6.7 16.4 4.1 12.1 4.1Zm-3 6.2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm5.9 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Z"/><path d="M19 11.4c-3.1 0-5.6 2.1-5.6 4.7 0 2.6 2.5 4.7 5.6 4.7.9 0 1.8-.2 2.6-.5l1.7.9-.5-1.5c1.1-.9 1.8-2.1 1.8-3.6 0-2.6-2.5-4.7-5.6-4.7Zm-1.9 3.9a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Zm3.7 0a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Z"/></svg></span>帮我看下这两份协议有没有问题</div></div>
+
+      <div class="task-chip" role="button" data-task="协议合规审读">
+        <span class="chat-emoji">💬</span><span>协议合规审读</span>
+        <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/></svg>
+      </div>
+
+      <div class="msg-row bot"><div class="bubble">我让一个会话把两份协议逐条读一遍、重点看三类问题：条款之间自相矛盾的地方、法律/合规上的风险点、以及用户实际使用时会觉得不合理的措辞。看完给你一份按严重程度排序的清单。</div></div>
+
+      <div class="msg-row bot"><div class="bubble">有问题，而且不是错别字层面的小毛病。整体风险评级：高。
+定性：这两份是同一套英文模板机翻过来的。主体信息做了本地化（浙江思维特、适用中国法），但条款骨架还是欧美 SaaS 的写法，跟"境内运营的网站"这个场景对不上——更要命的是，两份文件之间互相<span class="wavy">打架</span>。</div></div>
+    </div>
+
+    <footer class="composer">
+      <button class="cmp-plus" aria-label="添加附件">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
+      <div class="cmp-input" id="cmpInput" contenteditable="true" role="textbox" aria-label="输入消息"></div>
+      <button class="cmp-mic" aria-label="语音输入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="cmp-send" id="btnSend" aria-label="发送">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ============ 视图二：助手工作台 ============ -->
+  <section class="view" id="viewWorkbench">
+    <header class="wb-head">
+      <button class="back-btn" data-back aria-label="返回" style="margin-left:-10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="wb-title">助手工作台</h1>
+      <span class="wb-head-spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="chat-scroll" style="padding-top:2px">
+      <!-- IM 频道卡片 -->
+      <div class="im-card">
+        <div class="im-card-head">
+          <span class="im-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            IM频道
+          </span>
+          <button class="im-go" id="btnImGo">配置
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <p class="im-card-desc">配置 IM 聊天频道，绑定后可通过手机 IM 向助手发送任务、跟进结果</p>
+        <div id="imBoundBox"></div>
+      </div>
+
+      <!-- 任务 / 产物 分段 -->
+      <div class="seg-wrap">
+        <div class="seg">
+          <button class="seg-item active" data-seg="task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13"/><path d="M3 12h13"/><path d="M3 18h13"/><polyline points="20 5.5 21.5 7 24 4.5" transform="scale(.8) translate(1.5 1)"/></svg>
+            任务
+          </button>
+          <button class="seg-item" data-seg="product">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            产物
+          </button>
+        </div>
+      </div>
+
+      <div class="seg-panel active" data-panel="task">
+        <div class="list" id="taskList"></div>
+      </div>
+      <div class="seg-panel" data-panel="product">
+        <div class="list" id="productList"></div>
+      </div>
+      <div style="height:24px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 视图三：任务会话详情 ============ -->
+  <section class="view" id="viewTask">
+    <header class="task-head">
+      <button class="back-btn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="task-brand">
+        <div class="brand-icon" style="width:30px;height:30px;flex:0 0 30px">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="11" rx="3.5" fill="#3b82f6"/><circle cx="9.5" cy="13" r="1.4" fill="#fff"/><circle cx="14.5" cy="13" r="1.4" fill="#fff"/><path d="M12 8V4.6" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="3.6" r="1.6" fill="#3b82f6"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div class="task-title" id="taskTitle">协议合规审读</div>
+          <div class="task-sub" id="taskSub">执行中 · 已运行 2分 33秒</div>
+        </div>
+      </div>
+    </header>
+    <div class="chat-scroll" id="taskChat">
+      <div class="msg-row user"><div class="bubble">把这两份协议逐条读一遍，重点看条款矛盾、合规风险和不合理措辞</div></div>
+      <div class="msg-row bot"><div class="bubble">收到。我会逐条比对两份协议，输出按严重程度排序的问题清单，每条指到具体条款并给出可替换措辞。</div></div>
+      <div class="msg-row bot"><div class="bubble">已完成初轮审读，共发现 12 处问题：高危 3 处、中危 5 处、低危 4 处。高危问题集中在隐私政策与用户协议对数据归属的表述互相矛盾（第 4.2 条 vs 第 7.1 条）。</div></div>
+      <div class="file-card">
+        <div class="file-icon"><i></i><i></i></div>
+        <div class="file-info"><div class="file-name">协议审读问题清单.html</div><div class="file-type">HTML · 18 KB</div></div>
+      </div>
+      <div class="msg-row bot"><div class="bubble">清单已生成，可直接打开查看。需要我把高危 3 处的替换措辞直接应用到源文件吗？</div></div>
+    </div>
+    <footer class="composer">
+      <button class="cmp-plus" aria-label="添加附件">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
+      <div class="cmp-input" data-ph="追问或补充要求"></div>
+      <button class="cmp-mic" aria-label="语音输入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </button>
+      <button class="cmp-send" aria-label="发送">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ============ 视图四：产物详情 ============ -->
+  <section class="view" id="viewProduct">
+    <header class="task-head">
+      <button class="back-btn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="task-brand">
+        <div class="brand-icon" style="width:30px;height:30px;flex:0 0 30px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div style="min-width:0">
+          <div class="task-title" id="prodTitle">architecture.html</div>
+          <div class="task-sub" id="prodSub">HTML · 26 KB</div>
+        </div>
+      </div>
+    </header>
+    <div class="chat-scroll">
+      <div class="prod-preview">
+        <div class="pp-bar">
+          <span class="pp-dots"><i></i><i></i><i></i></span>
+          <span class="pp-url" id="prodUrl">architecture.html</span>
+        </div>
+        <div class="pp-canvas" aria-hidden="true">
+          <div class="pp-block" style="height:18px;width:55%"></div>
+          <div class="pp-block" style="height:12px;width:88%"></div>
+          <div class="pp-block" style="height:12px;width:72%"></div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <div class="pp-block" style="flex:1;height:64px"></div>
+            <div class="pp-block" style="flex:1;height:64px"></div>
+          </div>
+          <div class="pp-block" style="height:12px;width:80%"></div>
+        </div>
+      </div>
+      <div class="prod-sec-title">文件信息</div>
+      <div class="prod-meta">
+        <div class="pm-row"><span class="pm-label">名称</span><span class="pm-value" id="prodName">architecture.html</span></div>
+        <div class="pm-row"><span class="pm-label">类型</span><span class="pm-value" id="prodType">HTML</span></div>
+        <div class="pm-row"><span class="pm-label">大小</span><span class="pm-value" id="prodSize">26 KB</span></div>
+        <div class="pm-row"><span class="pm-label">生成时间</span><span class="pm-value" id="prodTime">11/3 10:20</span></div>
+        <div class="pm-row"><span class="pm-label">来源任务</span><span class="pm-value" id="prodSrc">TRAE 主架构说明</span></div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <footer class="prod-actions">
+      <button class="pa-btn" id="btnProdDownload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载
+      </button>
+      <button class="pa-btn primary" id="btnProdOpen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        打开预览
+      </button>
+    </footer>
+  </section>
+
+  <!-- ============ IM 配置弹层（仅微信） ============ -->
+  <div class="sheet-mask" id="imSheetMask">
+    <section class="sheet" id="imSheet" role="dialog" aria-modal="true" aria-labelledby="imSheetTitle">
+      <div class="sheet-grab"></div>
+      <div class="list-view">
+        <div class="sheet-head">
+          <div class="sheet-title" id="imSheetTitle">IM 连接</div>
+          <button class="sheet-close" id="btnSheetClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="sheet-tip">连接后，可通过 IM 向个人助手发送任务并跟进结果</p>
+        <div class="channel-list">
+          <button class="channel-item" type="button" data-platform="wechat" data-name="微信">
+            <span class="ch-icon"><svg viewBox="0 0 28 28"><circle cx="11" cy="12" r="7" fill="#07c160"/><circle cx="18.5" cy="18" r="6.1" fill="#07c160"/><circle cx="8.8" cy="10.8" r=".9" fill="#fff"/><circle cx="13.1" cy="10.8" r=".9" fill="#fff"/><circle cx="16.8" cy="16.9" r=".75" fill="#fff"/><circle cx="20.4" cy="16.9" r=".75" fill="#fff"/></svg></span>
+            <span class="ch-info"><span class="ch-name">微信</span><span class="ch-state">未绑定</span></span>
+            <span class="ch-bind">去绑定 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </button>
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #f0f1f3;opacity:.55">
+            <span class="ch-icon"><svg viewBox="0 0 28 28"><path d="M6 7.5l8 2.5 8-2.5v10L14 21l-8-3.5z" fill="#3979f7"/><path d="M6 7.5L14 16l8-8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+            <span class="ch-info"><span class="ch-name">企业微信<span class="soon-tag">即将支持</span></span><span class="ch-state">敬请期待</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;opacity:.55">
+            <span class="ch-icon"><svg viewBox="0 0 28 28"><path d="M5 8.5c4.4-2.3 10.9-2.3 16.9-.6-3.2.7-6.1 1.9-8.6 3.7 1.6.1 3.1.5 4.4 1.2-2.6 2.1-5.5 3.8-8.8 4.9 1.3-1.8 2.3-3.7 3-5.8-2.2-.3-4.5-1.4-6.9-3.4z" fill="#2688ff"/></svg></span>
+            <span class="ch-info"><span class="ch-name">钉钉<span class="soon-tag">即将支持</span></span><span class="ch-state">敬请期待</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="bind-view">
+        <div class="sheet-head" style="width:100%">
+          <div class="sheet-title" style="display:flex;align-items:center;gap:8px">
+            <span id="bindPlatformIcon" style="display:inline-flex"></span><span id="bindTitle">绑定微信</span>
+          </div>
+          <button class="sheet-close" id="btnBindClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="bind-prompt" id="bindPrompt">微信扫一扫</p>
+        <p class="sheet-tip" style="margin-top:6px">连接中，请保持页面开启</p>
+        <div class="qr-box"><canvas class="qr-canvas" id="bindQr" width="184" height="184" aria-label="绑定二维码"></canvas></div>
+        <div class="bind-success" id="bindSuccess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.7 2.7L16.4 9"/></svg>
+          <span id="bindSuccessText">微信绑定成功</span>
+        </div>
+        <button class="bind-back" id="btnBindBack" type="button">返回</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 历史提问抽屉 -->
+  <div class="sheet-mask" id="historyMask">
+    <section class="sheet" id="historySheet" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="historyTitle">历史提问 <span id="histCount" style="font-size:13px;color:#9aa0a6;font-weight:400"></span></div>
+        <div style="display:flex;align-items:center">
+          <button class="sheet-close" id="btnHistClear" aria-label="清空历史" style="color:#e23b3b">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </button>
+          <button class="sheet-close" id="btnHistClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hist-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+        <input type="text" id="histSearchInput" placeholder="搜索历史提问" aria-label="搜索历史提问">
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </section>
+  </div>
+
+  <!-- 解绑确认 -->
+  <div class="confirm-mask" id="unbindMask">
+    <section class="confirm" role="alertdialog" aria-modal="true">
+      <div class="confirm-title">解除绑定</div>
+      <p class="confirm-copy" id="unbindCopy">解除绑定后，将无法通过该 IM 频道向助手发送任务。</p>
+      <div class="confirm-actions">
+        <button class="cbtn" id="btnUnbindCancel">取消</button>
+        <button class="cbtn danger" id="btnUnbindConfirm">确认解绑</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 重置确认 -->
+  <div class="confirm-mask" id="resetMask">
+    <section class="confirm" role="alertdialog" aria-modal="true">
+      <div class="confirm-title">确认重置个人助手？</div>
+      <p class="confirm-copy">重置后，所有历史会话记录、个人记忆与偏好、最近任务与工作产物记录将被永久清除且无法恢复，助手将恢复到初始状态。</p>
+      <div class="confirm-actions">
+        <button class="cbtn" id="btnResetCancel">取消</button>
+        <button class="cbtn danger" id="btnResetConfirm">确认重置</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var views = { chat: $('#viewChat'), workbench: $('#viewWorkbench'), task: $('#viewTask'), product: $('#viewProduct') };
+  var stack = ['chat'];
+
+  /* ---------- 视图导航 ---------- */
+  function pushView(name){
+    var cur = views[stack[stack.length-1]];
+    var next = views[name];
+    if(!next || next === cur) return;
+    cur.classList.add('slide-out');
+    next.classList.add('active');
+    stack.push(name);
+  }
+  function popView(){
+    if(stack.length < 2) return;
+    var cur = views[stack.pop()];
+    var prev = views[stack[stack.length-1]];
+    cur.classList.remove('active');
+    prev.classList.remove('slide-out');
+  }
+  $('#brandEntry').addEventListener('click', function(){ pushView('workbench'); });
+  $('#brandEntry').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pushView('workbench'); }
+  });
+  $$('.view [data-back]').forEach(function(btn){ btn.addEventListener('click', popView); });
+  $('#btnBackHome').addEventListener('click', function(){ parent.location.href = 'index.html'; });
+
+  /* ---------- 分段控件 ---------- */
+  $$('.seg-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      $$('.seg-item').forEach(function(i){ i.classList.remove('active'); });
+      item.classList.add('active');
+      $$('.seg-panel').forEach(function(p){
+        p.classList.toggle('active', p.dataset.panel === item.dataset.seg);
+      });
+    });
+  });
+
+  /* ---------- 列表数据 ---------- */
+  var tasks = [
+    { title:'孙礼飞', time:'18:07' },
+    { title:'静夜思 HTML', time:'昨天' },
+    { title:'CRM 产品大图', time:'昨天' },
+    { title:'我来为您生成这份 SRM 介绍的单文件 HT…', time:'11/17', unread:true },
+    { title:'协议合规审读', time:'11/3 09:54' },
+    { title:'TRAE 主架构说明 HTML', time:'11/2 15:30' }
+  ];
+  var products = [
+    { title:'architecture.html', time:'11/3 10:20', type:'HTML', size:'26 KB', src:'TRAE 主架构说明' },
+    { title:'index.html', time:'11/2 16:45', type:'HTML', size:'28 KB', src:'移动端工作台' },
+    { title:'协议审读问题清单.html', time:'11/3 11:02', type:'HTML', size:'18 KB', src:'协议合规审读' }
+  ];
+  var headsetSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg>';
+  var fileSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+  function renderList(el, items, iconSvg, onClick){
+    el.innerHTML = items.length ? '' : '<div class="list-empty">暂无内容</div>';
+    items.forEach(function(it){
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML = '<span class="li-icon">' + iconSvg + '</span><span class="li-title">' + it.title + '</span>' +
+        (it.unread ? '<span class="li-dot"></span>' : '') + (it.time ? '<span class="li-time">' + it.time + '</span>' : '');
+      row.addEventListener('click', function(){ onClick(it); });
+      el.appendChild(row);
+    });
+  }
+  function openTask(it){
+    $('#taskTitle').textContent = it.title;
+    $('#taskSub').textContent = it.unread ? '有新进展' : '执行中 · 已运行 2分 33秒';
+    pushView('task');
+  }
+  function openProduct(it){
+    var meta = (it.type || 'HTML') + (it.size ? ' · ' + it.size : '');
+    $('#prodTitle').textContent = it.title;
+    $('#prodSub').textContent = meta;
+    $('#prodUrl').textContent = it.title;
+    $('#prodName').textContent = it.title;
+    $('#prodType').textContent = it.type || 'HTML';
+    $('#prodSize').textContent = it.size || '—';
+    $('#prodTime').textContent = it.time || '—';
+    $('#prodSrc').textContent = it.src || '—';
+    pushView('product');
+  }
+  renderList($('#taskList'), tasks, headsetSvg, openTask);
+  renderList($('#productList'), products, fileSvg, openProduct);
+  ['btnProdDownload','btnProdOpen'].forEach(function(id){
+    $('#' + id).addEventListener('click', function(){ showToast('演示页面，暂不支持该操作'); });
+  });
+  $$('#viewChat .task-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){ openTask({ title: chip.dataset.task }); });
+  });
+
+  /* ---------- IM 绑定（仅微信） ---------- */
+  var sheetMask = $('#imSheetMask'), sheet = $('#imSheet');
+  var wechatChannel = $('.channel-item[data-platform="wechat"]');
+  var bound = false;
+  var bindTimer = null, returnTimer = null, activePlatform = null;
+
+  function openSheet(){
+    clearTimeout(bindTimer); clearTimeout(returnTimer);
+    sheet.classList.remove('binding','bound');
+    sheetMask.classList.add('open');
+  }
+  function closeSheet(){
+    clearTimeout(bindTimer); clearTimeout(returnTimer);
+    sheetMask.classList.remove('open');
+    sheet.classList.remove('binding','bound');
+  }
+  $('#btnImGo').addEventListener('click', openSheet);
+  $('#btnSheetClose').addEventListener('click', closeSheet);
+  $('#btnBindClose').addEventListener('click', closeSheet);
+  sheetMask.addEventListener('click', function(e){ if(e.target === sheetMask) closeSheet(); });
+  $('#btnBindBack').addEventListener('click', function(){
+    clearTimeout(bindTimer); clearTimeout(returnTimer);
+    sheet.classList.remove('binding','bound');
+  });
+
+  function drawFinder(ctx, x, y, unit){
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x*unit, y*unit, 7*unit, 7*unit);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((x+1)*unit, (y+1)*unit, 5*unit, 5*unit);
+    ctx.fillStyle = '#000';
+    ctx.fillRect((x+2)*unit, (y+2)*unit, 3*unit, 3*unit);
+  }
+  function inFinder(x, y, size){
+    return (x<8 && y<8) || (x>=size-8 && y<8) || (x<8 && y>=size-8);
+  }
+  function drawQr(platform){
+    var canvas = $('#bindQr'), ctx = canvas.getContext('2d');
+    var size = 29, unit = 6, seed = 0;
+    for(var i=0;i<platform.length;i++) seed = ((seed*31)+platform.charCodeAt(i))>>>0;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#000';
+    for(var y=0;y<size;y++){
+      for(var x=0;x<size;x++){
+        if(inFinder(x,y,size)) continue;
+        seed = (seed*1664525+1013904223)>>>0;
+        if((seed>>>29)<3) ctx.fillRect((x+1)*unit,(y+1)*unit,unit,unit);
+      }
+    }
+    drawFinder(ctx,1,1,unit); drawFinder(ctx,size-8,1,unit); drawFinder(ctx,1,size-8,unit);
+  }
+
+  function renderChannelState(){
+    var stateEl = wechatChannel.querySelector('.ch-state');
+    var bindEl = wechatChannel.querySelector('.ch-bind');
+    wechatChannel.classList.toggle('bound', bound);
+    stateEl.textContent = bound ? '已绑定' : '未绑定';
+    stateEl.classList.toggle('ok', bound);
+    bindEl.innerHTML = bound ? '解绑' : '去绑定 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+    var box = $('#imBoundBox');
+    if(bound){
+      box.innerHTML = '<div class="im-bound"><span class="im-bound-icon">' +
+        wechatChannel.querySelector('.ch-icon').innerHTML +
+        '</span><span class="im-bound-info"><span class="im-bound-name">微信</span><span class="im-bound-state">已绑定 · 可远程发送任务</span></span><span class="unbind" id="inlineUnbind">解绑</span></div>';
+      $('#inlineUnbind').addEventListener('click', openUnbind);
+    } else {
+      box.innerHTML = '<div class="im-empty">暂无 IM 频道，请先配置</div>';
+    }
+  }
+
+  wechatChannel.addEventListener('click', function(){
+    if(bound){ openUnbind(); return; }
+    activePlatform = 'wechat';
+    $('#bindTitle').textContent = '绑定微信';
+    $('#bindPrompt').textContent = '微信扫一扫';
+    $('#bindSuccessText').textContent = '微信绑定成功';
+    $('#bindPlatformIcon').innerHTML = wechatChannel.querySelector('.ch-icon').innerHTML;
+    sheet.classList.add('binding');
+    drawQr('wechat');
+    bindTimer = setTimeout(function(){
+      if(!sheetMask.classList.contains('open') || !sheet.classList.contains('binding')) return;
+      sheet.classList.add('bound');
+      $('#bindPrompt').textContent = '已完成绑定';
+      bound = true;
+      renderChannelState();
+      showToast('微信绑定成功，可通过微信向助手发送任务');
+      returnTimer = setTimeout(function(){
+        sheet.classList.remove('binding','bound');
+      }, 1200);
+    }, 2000);
+  });
+
+  /* 解绑 */
+  var unbindMask = $('#unbindMask');
+  function openUnbind(){
+    $('#unbindCopy').textContent = '解除"微信"绑定后，将无法通过该 IM 频道向助手发送任务。';
+    unbindMask.classList.add('open');
+  }
+  function closeUnbind(){ unbindMask.classList.remove('open'); }
+  $('#btnUnbindCancel').addEventListener('click', closeUnbind);
+  $('#btnUnbindConfirm').addEventListener('click', function(){
+    bound = false; renderChannelState(); closeUnbind(); closeSheet();
+    showToast('已解除微信绑定');
+  });
+  unbindMask.addEventListener('click', function(e){ if(e.target === unbindMask) closeUnbind(); });
+  renderChannelState();
+
+  /* ---------- 重置 / 历史 / 附件 ---------- */
+  var resetMask = $('#resetMask');
+  $('#btnReset').addEventListener('click', function(){ resetMask.classList.add('open'); });
+  $('#btnResetCancel').addEventListener('click', function(){ resetMask.classList.remove('open'); });
+  $('#btnResetConfirm').addEventListener('click', function(){
+    resetMask.classList.remove('open');
+    $$('#viewChat .msg-row').forEach(function(r){ r.remove(); });
+    $$('#viewChat .file-card').forEach(function(f){ f.remove(); });
+    $$('#viewChat .task-chip').forEach(function(c){ c.remove(); });
+    showToast('个人助手已重置');
+  });
+  resetMask.addEventListener('click', function(e){ if(e.target === resetMask) resetMask.classList.remove('open'); });
+
+  /* ---------- 历史提问 ---------- */
+  var historyData = [
+    { q: '帮我看下这两份协议有没有问题', time: '11/3 09:54', ts: 2 },
+    { q: '参考页面zjck.html（保持布局和样式一致），生成一份移动端活动报名页', time: '11/2 17:20', ts: 1 },
+    { q: '接收人员支持分页，增加搜索', time: '11/2 15:46', ts: 1 },
+    { q: '创建通知，手动批量选择人员的交互改为从部门树选择', time: '11/1 10:31', ts: 0 },
+    { q: '系统发送的通知，已发送的能不能删除？', time: '10/31 18:02', ts: 0 },
+    { q: '把这个月的客户反馈整理成一份周报，按问题类型分组', time: '10/30 14:15', ts: 0 },
+    { q: '一句话讲一下什么是个人助理', time: '10/29 09:12', ts: 0 },
+    { q: '根据 architecture.html 写一份TRAE主架构说明', time: '10/28 16:40', ts: 0 }
+  ];
+  var histMask = $('#historyMask'), histList = $('#histList'), histCount = $('#histCount'),
+      histInput = $('#histSearchInput');
+
+  var qIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+
+  function renderHistory(keyword){
+    var items = keyword ? historyData.filter(function(h){
+      return h.q.toLowerCase().indexOf(keyword.toLowerCase()) > -1;
+    }) : historyData;
+    histCount.textContent = '(' + items.length + ')';
+    if(!items.length){
+      histList.innerHTML = '<div class="hist-empty">' + (keyword ? '没有匹配的历史提问' : '暂无历史提问') + '</div>';
+      return;
+    }
+    histList.innerHTML = '';
+    items.forEach(function(h){
+      var row = document.createElement('div');
+      row.className = 'hist-item';
+      row.innerHTML = '<span class="hi-icon">' + qIcon + '</span><span class="hi-text"></span><span class="hi-time">' + h.time + '</span>';
+      row.querySelector('.hi-text').textContent = h.q;
+      row.addEventListener('click', function(){
+        closeHistory();
+        input.textContent = h.q;
+        send.classList.add('on');
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        setTimeout(function(){ input.focus(); }, 350);
+      });
+      histList.appendChild(row);
+    });
+  }
+  function openHistory(){
+    histInput.value = '';
+    renderHistory('');
+    histMask.classList.add('open');
+  }
+  function closeHistory(){ histMask.classList.remove('open'); }
+  $('#btnHistory').addEventListener('click', openHistory);
+  $('#btnHistClose').addEventListener('click', closeHistory);
+  histMask.addEventListener('click', function(e){ if(e.target === histMask) closeHistory(); });
+  histInput.addEventListener('input', function(){ renderHistory(histInput.value.trim()); });
+  $('#btnHistClear').addEventListener('click', function(){
+    if(!historyData.length){ showToast('历史提问已是空的'); return; }
+    historyData = [];
+    renderHistory('');
+    showToast('历史提问已清空');
+  });
+  $$('.cmp-plus, .cmp-mic').forEach(function(btn){
+    btn.addEventListener('click', function(){ showToast('演示页面，暂不支持该操作'); });
+  });
+
+  /* ---------- 发送消息（演示） ---------- */
+  var input = $('#cmpInput'), send = $('#btnSend'), chatScroll = $('#chatScroll');
+  input.setAttribute('data-ph', '想做什么，跟我说');
+  input.addEventListener('input', function(){
+    send.classList.toggle('on', input.textContent.trim().length > 0);
+  });
+  function addMsg(text, who){
+    var row = document.createElement('div');
+    row.className = 'msg-row ' + who;
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    chatScroll.appendChild(row);
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+  send.addEventListener('click', function(){
+    var text = input.textContent.trim();
+    if(!text) return;
+    addMsg(text, 'user');
+    input.textContent = '';
+    send.classList.remove('on');
+    setTimeout(function(){
+      addMsg('已收到。我先拆解任务并安排会话执行，有进展会随时向你汇报。', 'bot');
+    }, 600);
+  });
+
+  /* ---------- toast ---------- */
+  var toast = $('#toast'), toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2400);
+  }
+})();
+</script>
+</body>
+</html>

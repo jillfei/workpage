@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f5" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="OMNIX 偏好设置，调整字体大小与技能自动更新。" />
+    <title>偏好设置 · OMNIX</title>
+    <link rel="icon" href="data:," />
+    <script src="../style/js/iconify-icon.min.js"></script>
+    <style>
+:root {
+  --bg: #f4f5f5;
+  --surface: #ffffff;
+  --surface-soft: #eff1f1;
+  --surface-raised: #fafafa;
+  --ink: #191b1c;
+  --ink-2: #565b5e;
+  --ink-3: #969b9e;
+  --line: #e8eaea;
+  --line-strong: #dadddd;
+  --teal: #0fbaa0;
+  --teal-dark: #078875;
+  --shadow-sm: 0 5px 18px rgba(26, 29, 30, 0.055);
+  --shadow-md: 0 18px 48px rgba(26, 29, 30, 0.12);
+  --header-h: 72px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  height: 100%;
+  background: #e8e9ea;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  color: var(--ink);
+  background: #e8e9ea;
+  font-family:
+    "Segoe UI Variable Text",
+    "SF Pro Text",
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+label {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+iconify-icon {
+  display: block;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-page {
+  height: 100%;
+  overflow: hidden;
+  background: #e8e9ea;
+}
+
+.mobile-stage {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  width: min(430px, 100vw);
+  height: min(900px, calc(100dvh - 32px));
+  min-height: 620px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+
+.app-shell::after {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+.app-header {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  min-height: var(--header-h);
+  flex: 0 0 auto;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: var(--bg);
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+}
+
+.header-brand {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.header-title {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 740;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.icon-button:hover {
+  background: var(--surface-soft);
+}
+
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+.icon-button .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 16px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.app-content::-webkit-scrollbar {
+  width: 3px;
+}
+
+.app-content::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  animation: page-in 180ms ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Preference cards */
+
+.pref-group {
+  margin-top: 14px;
+}
+
+.pref-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.pref-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.pref-trigger {
+  width: 100%;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.pref-trigger:hover {
+  background: var(--surface-raised);
+}
+
+.pref-trigger-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.pref-trigger-value .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Switch */
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 48px;
+  height: 28px;
+  flex: 0 0 auto;
+}
+
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.switch-track::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(20, 23, 24, 0.22);
+  content: "";
+  transition: transform 180ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.switch input:checked + .switch-track {
+  background: var(--teal);
+}
+
+.switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+
+.pref-hint {
+  margin: 8px 4px 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Font size sheet */
+
+.sheet-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheet-layer {
+  position: absolute;
+  z-index: 90;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(19, 22, 23, 0.38);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.sheet-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -20px 60px rgba(20, 23, 24, 0.18);
+  transform: translateY(102%);
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.sheet-toggle:checked ~ .sheet-layer {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.sheet-toggle:checked ~ .sheet-layer .sheet-scrim {
+  opacity: 1;
+}
+
+.sheet-toggle:checked ~ .sheet-layer .sheet-card {
+  transform: translateY(0);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  padding: 20px 20px 6px;
+}
+
+.sheet-head h2 {
+  font-size: 17px;
+  font-weight: 740;
+}
+
+.sheet-body {
+  padding: 8px 20px 16px;
+}
+
+.font-preview {
+  padding: 22px 18px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.6;
+  transition: font-size 160ms ease;
+}
+
+.font-slider {
+  margin-top: 20px;
+  padding: 0 4px;
+}
+
+.font-slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    to right,
+    var(--teal) 0 var(--fill, 25%),
+    var(--line-strong) var(--fill, 25%) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.font-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 23, 24, 0.2);
+  cursor: pointer;
+}
+
+.font-slider input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 23, 24, 0.2);
+  cursor: pointer;
+}
+
+.slider-labels {
+  display: flex;
+  margin-top: 12px;
+}
+
+.slider-labels span {
+  flex: 1;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 560;
+  text-align: center;
+  transition: color 150ms ease;
+}
+
+.slider-labels span:first-child {
+  text-align: left;
+}
+
+.slider-labels span:last-child {
+  text-align: right;
+}
+
+.slider-labels span.is-active {
+  color: var(--teal-dark);
+  font-weight: 680;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.sheet-foot button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 660;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.sheet-foot button:active {
+  transform: scale(0.98);
+}
+
+.btn-cancel {
+  background: var(--surface-soft);
+  color: var(--ink-2);
+}
+
+.btn-cancel:hover {
+  background: var(--line);
+}
+
+.btn-save {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.btn-save:hover {
+  background: #303435;
+}
+    </style>
+  </head>
+  <body class="app-page">
+    <div class="mobile-stage">
+      <main class="app-shell">
+        <input type="checkbox" id="font-open" class="sheet-toggle" />
+
+        <header class="app-header">
+          <div class="header-leading">
+            <a class="icon-button" href="./profile.html" aria-label="返回我的">
+              <iconify-icon class="icon" icon="lucide:chevron-left"></iconify-icon>
+            </a>
+          </div>
+          <div class="header-brand">
+            <span class="header-title">偏好设置</span>
+          </div>
+          <div class="header-trailing"></div>
+        </header>
+
+        <section class="app-content" aria-label="偏好设置">
+          <div class="page">
+            <div class="pref-group">
+              <label class="pref-card pref-trigger" for="font-open">
+                <span class="pref-label">字体大小</span>
+                <span class="pref-trigger-value">
+                  <span id="fc-value">标准</span>
+                  <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
+                </span>
+              </label>
+            </div>
+
+            <div class="pref-group">
+              <div class="pref-card">
+                <span class="pref-label">技能自动更新</span>
+                <label class="switch">
+                  <input type="checkbox" name="skill-autoupdate" checked />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+              <p class="pref-hint">开启后，已安装的技能会在有新版本时自动更新。</p>
+            </div>
+
+          </div>
+        </section>
+
+        <div class="sheet-layer">
+          <label class="sheet-scrim" for="font-open" aria-label="关闭"></label>
+          <div class="sheet-card" role="dialog" aria-label="字体大小">
+            <div class="sheet-head">
+              <h2>字体大小</h2>
+            </div>
+            <div class="sheet-body">
+              <p class="font-preview">这是一段示例文字，用于预览不同字体大小的显示效果。</p>
+
+              <div class="font-slider">
+                <input
+                  type="range"
+                  id="fs-range"
+                  min="0"
+                  max="4"
+                  step="1"
+                  value="1"
+                  aria-label="字体大小档位"
+                />
+                <div class="slider-labels">
+                  <span>小</span>
+                  <span>标准</span>
+                  <span>大</span>
+                  <span>超大</span>
+                  <span>特大</span>
+                </div>
+              </div>
+            </div>
+            <div class="sheet-foot">
+              <button type="button" class="btn-cancel" id="font-cancel">取消</button>
+              <button type="button" class="btn-save" id="font-save">保存</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var names = ["小", "标准", "大", "超大", "特大"];
+        var sizes = [14, 16, 19, 22, 26];
+        var toggle = document.getElementById("font-open");
+        var valueEl = document.getElementById("fc-value");
+        var range = document.getElementById("fs-range");
+        var preview = document.querySelector(".font-preview");
+        var labelEls = Array.prototype.slice.call(document.querySelectorAll(".slider-labels span"));
+        var current = 1;
+
+        function render(v) {
+          preview.style.fontSize = sizes[v] + "px";
+          range.style.setProperty("--fill", (v / (names.length - 1)) * 100 + "%");
+          labelEls.forEach(function (el, idx) {
+            el.classList.toggle("is-active", idx === v);
+          });
+        }
+
+        range.addEventListener("input", function () {
+          render(parseInt(range.value, 10));
+        });
+
+        toggle.addEventListener("change", function () {
+          if (toggle.checked) {
+            range.value = current;
+            render(current);
+          }
+        });
+
+        document.getElementById("font-save").addEventListener("click", function () {
+          current = parseInt(range.value, 10);
+          valueEl.textContent = names[current];
+          toggle.checked = false;
+        });
+
+        document.getElementById("font-cancel").addEventListener("click", function () {
+          range.value = current;
+          render(current);
+          toggle.checked = false;
+        });
+
+        render(current);
+      })();
+    </script>
+  </body>
+</html>

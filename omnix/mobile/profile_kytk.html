@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f5" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="OMNIX Token 用量详情，查看套餐额度与调用明细。" />
+    <title>Token 用量详情 · OMNIX</title>
+    <link rel="icon" href="data:," />
+    <script src="../style/js/iconify-icon.min.js"></script>
+    <style>
+:root {
+  --bg: #f4f5f5;
+  --surface: #ffffff;
+  --surface-soft: #eff1f1;
+  --surface-raised: #fafafa;
+  --ink: #191b1c;
+  --ink-2: #565b5e;
+  --ink-3: #969b9e;
+  --line: #e8eaea;
+  --line-strong: #dadddd;
+  --teal: #0fbaa0;
+  --violet: #6d28d9;
+  --violet-2: #7c3aed;
+  --shadow-sm: 0 5px 18px rgba(26, 29, 30, 0.055);
+  --shadow-md: 0 18px 48px rgba(26, 29, 30, 0.12);
+  --header-h: 72px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  height: 100%;
+  background: #e8e9ea;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  color: var(--ink);
+  background: #e8e9ea;
+  font-family:
+    "Segoe UI Variable Text",
+    "SF Pro Text",
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+iconify-icon {
+  display: block;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-page {
+  height: 100%;
+  overflow: hidden;
+  background: #e8e9ea;
+}
+
+.mobile-stage {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  width: min(430px, 100vw);
+  height: min(900px, calc(100dvh - 32px));
+  min-height: 620px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+
+.app-shell::after {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+.app-header {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  min-height: var(--header-h);
+  flex: 0 0 auto;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: var(--bg);
+}
+
+.header-leading {
+  display: flex;
+  align-items: center;
+}
+
+.header-brand {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.header-title {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 740;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.icon-button:hover {
+  background: var(--surface-soft);
+}
+
+.icon-button:active {
+  transform: scale(0.94);
+}
+
+.icon-button .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 6px 16px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.app-content::-webkit-scrollbar {
+  width: 3px;
+}
+
+.app-content::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  animation: page-in 180ms ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page head */
+
+.page-head {
+  padding: 8px 2px 16px;
+}
+
+.page-head h1 {
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -0.015em;
+}
+
+.page-head p {
+  margin-top: 5px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* Quota card */
+
+.quota-card {
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--violet) 0%, var(--violet-2) 100%);
+  box-shadow: 0 12px 30px rgba(109, 40, 217, 0.22);
+}
+
+.quota-inner {
+  margin: 2px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.quota-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quota-title {
+  font-size: 14px;
+  font-weight: 720;
+}
+
+.quota-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 640;
+}
+
+.quota-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.quota-used {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.quota-remain {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.quota-bar {
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 99px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.quota-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--violet), var(--violet-2));
+}
+
+.quota-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 16px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.quota-foot .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+
+/* Usage section */
+
+.usage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 2px 12px;
+}
+
+.usage-head h2 {
+  font-size: 15px;
+  font-weight: 720;
+}
+
+.range-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.range-toggle button {
+  min-width: 38px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.range-toggle button.is-active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.date-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.date-pick .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--ink-2);
+}
+
+/* Table */
+
+.table-wrap {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.table-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.usage-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.usage-table th {
+  padding: 13px 14px;
+  background: var(--surface-soft);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 620;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.usage-table td {
+  padding: 15px 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  border-top: 1px solid var(--line);
+}
+
+.usage-table tbody tr:hover td {
+  background: var(--surface-raised);
+}
+
+/* Pagination */
+
+.table-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.total-count {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-size {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.page-btn {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.page-btn:hover {
+  background: var(--surface-soft);
+}
+
+.page-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 680;
+}
+
+.page-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+    </style>
+  </head>
+  <body class="app-page">
+    <div class="mobile-stage">
+      <main class="app-shell">
+        <header class="app-header">
+          <div class="header-leading">
+            <a class="icon-button" href="./profile.html" aria-label="返回我的">
+              <iconify-icon class="icon" icon="lucide:chevron-left"></iconify-icon>
+            </a>
+          </div>
+          <div class="header-brand">
+            <span class="header-title">我的</span>
+          </div>
+          <div class="header-trailing"></div>
+        </header>
+
+        <section class="app-content" aria-label="Token 用量详情">
+          <div class="page">
+            <div class="page-head">
+              <h1>Token 用量详情</h1>
+              <p>2026年12月1日</p>
+            </div>
+
+            <section class="quota-card" aria-label="套餐额度">
+              <div class="quota-inner">
+                <div class="quota-top">
+                  <span class="quota-title">套餐额度</span>
+                  <span class="quota-badge">企业版</span>
+                </div>
+                <div class="quota-figures">
+                  <span class="quota-used">155,537 / 200,000,000 Token</span>
+                  <span class="quota-remain">剩余 199,844,463 Token</span>
+                </div>
+                <div class="quota-bar" aria-label="套餐额度已使用约 1%">
+                  <span style="width: 1%"></span>
+                </div>
+              </div>
+              <div class="quota-foot">
+                <iconify-icon class="icon" icon="lucide:clock"></iconify-icon>
+                <span>下次权益更新时间 2026-12-02 08:00:00</span>
+              </div>
+            </section>
+
+            <div class="usage-head">
+              <h2>用量明细</h2>
+              <div class="range-toggle" role="group" aria-label="时间范围">
+                <button type="button" class="is-active">今天</button>
+                <button type="button">7 天</button>
+                <button type="button">30 天</button>
+              </div>
+              <div class="date-pick">
+                <span>选择日期</span>
+                <span>—</span>
+                <span>选择日期</span>
+                <iconify-icon class="icon" icon="lucide:calendar"></iconify-icon>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <div class="table-scroll">
+                <table class="usage-table">
+                  <thead>
+                    <tr>
+                      <th>调用时间</th>
+                      <th>Token 总量</th>
+                      <th>输入 Token</th>
+                      <th>输出 Token</th>
+                      <th>模型供应商</th>
+                      <th>模型类型</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2026-12-01 13:26:34</td>
+                      <td>6,308</td>
+                      <td>4,943</td>
+                      <td>1,365</td>
+                      <td>自定义模型</td>
+                      <td>LLM</td>
+                    </tr>
+                    <tr>
+                      <td>2026-12-01 13:26:24</td>
+                      <td>2,975</td>
+                      <td>2,447</td>
+                      <td>528</td>
+                      <td>自定义模型</td>
+                      <td>LLM</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="table-foot">
+                <span class="total-count">共 2 条数据</span>
+                <div class="pager">
+                  <select class="page-size" aria-label="每页条数">
+                    <option>10 条/页</option>
+                    <option>20 条/页</option>
+                    <option>50 条/页</option>
+                  </select>
+                  <button class="page-btn" type="button" aria-label="上一页">
+                    <iconify-icon class="icon" icon="lucide:chevron-left"></iconify-icon>
+                  </button>
+                  <button class="page-btn is-active" type="button">1</button>
+                  <button class="page-btn" type="button" aria-label="下一页">
+                    <iconify-icon class="icon" icon="lucide:chevron-right"></iconify-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      document.querySelectorAll(".range-toggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document
+            .querySelectorAll(".range-toggle button")
+            .forEach(function (b) {
+              b.classList.remove("is-active");
+            });
+          btn.classList.add("is-active");
+        });
+      });
+    </script>
+  </body>
+</html>
