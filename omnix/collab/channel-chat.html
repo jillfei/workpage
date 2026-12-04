@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniX 小组 - 群聊</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #ffffff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #1a1a1a;
+    }
+
+    /* ========== Header ========== */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 28px;
+      border-bottom: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+    .chat-title-block { min-width: 0; }
+    .chat-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #111;
+      line-height: 1.4;
+    }
+    .chat-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    .chat-header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #666;
+    }
+    .header-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.12s;
+    }
+    .header-action:hover { background: #f2f2f2; }
+    .header-action svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .header-action .badge { font-size: 12.5px; }
+
+    /* ========== Message List ========== */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px 0 8px;
+    }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+    .chat-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .day-divider {
+      text-align: center;
+      margin: 20px 0 14px;
+    }
+    .day-divider .dot-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #bbb;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+    .day-divider .dot-line::before,
+    .day-divider .dot-line::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+    .day-divider .date {
+      color: #999;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .system-note {
+      text-align: center;
+      margin: 12px 0;
+    }
+    .system-note span {
+      display: inline-block;
+      padding: 5px 14px;
+      background: #f2f2f2;
+      color: #666;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .system-note .link {
+      color: #333;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .system-note .link svg { width: 12px; height: 12px; }
+
+    .message-row {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0;
+      max-width: 72%;
+    }
+    .message-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      overflow: hidden;
+    }
+    .avatar-gray { background: #7c8494; }
+    .avatar-photo {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Crect width='34' height='34' fill='%238d6e4e'/%3E%3Ccircle cx='17' cy='13' r='6' fill='%233d2b1f'/%3E%3Crect x='6' y='20' width='22' height='14' rx='5' fill='%233d2b1f'/%3E%3C/svg%3E") center/cover;
+    }
+    .avatar-blue { background: #b8c4dc; color: #4a5a78; }
+    .avatar-green { background: #059669; }
+
+    .message-body { min-width: 0; }
+    .message-author {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .bubble {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f2f2f2;
+      font-size: 14px;
+      color: #1a1a1a;
+      line-height: 1.6;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .message-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+      color: #aaa;
+      font-size: 12px;
+    }
+    .message-tools svg { width: 14px; height: 14px; cursor: pointer; }
+    .message-tools svg:hover { color: #666; }
+    .message-tools .time { font-size: 12px; }
+
+    /* Right aligned (self) message */
+    .message-row.self {
+      margin-left: auto;
+      flex-direction: row-reverse;
+    }
+    .message-row.self .message-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .message-row.self .bubble {
+      background: #059669;
+      color: #fff;
+    }
+    .message-row.self .message-tools {
+      justify-content: flex-end;
+    }
+
+    /* Back to latest */
+    .back-to-latest {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 18px;
+    }
+    .back-to-latest button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #444;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      font-family: inherit;
+    }
+    .back-to-latest button:hover { background: #fafafa; }
+    .back-to-latest svg { width: 14px; height: 14px; }
+
+    .mention {
+      color: #2563eb;
+      cursor: pointer;
+    }
+
+    /* ========== Composer ========== */
+    .composer-wrap {
+      flex-shrink: 0;
+      padding: 12px 32px 22px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), #ffffff 24px);
+    }
+    .composer {
+      max-width: 1320px;
+      margin: 0 auto;
+      border: 1px solid #e8e8e8;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      padding: 16px 18px 12px;
+    }
+    .composer textarea {
+      width: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: transparent;
+      line-height: 1.6;
+      min-height: 46px;
+    }
+    .composer textarea::placeholder { color: #b0b0b0; }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+      color: #999;
+    }
+    .composer-tool {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      color: #999;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .composer-tool:hover { background: #f2f2f2; color: #555; }
+    .composer-tool svg { width: 18px; height: 18px; }
+    .composer-tool-slash svg { width: 20px; height: 20px; }
+    .composer-send {
+      margin-left: auto;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: #a9a9a9;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .composer-send:hover { background: #8f8f8f; }
+    .composer-send svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ========== Task Draft Panel ========== */
+    .task-draft-wrap {
+      flex-shrink: 0;
+      padding: 8px 32px 0;
+    }
+    .task-draft-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .task-draft-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .task-draft-collapse {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #f2f2f2;
+      color: #555;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .task-draft-collapse:hover { background: #e9e9e9; }
+    .task-draft-collapse svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.15s;
+    }
+    .task-draft-collapse.collapsed svg { transform: rotate(-90deg); }
+    .task-draft-link {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f2f2f2;
+      color: #555;
+      font-size: 12.5px;
+      text-decoration: none;
+    }
+    .task-draft-link:hover { background: #e9e9e9; }
+    .task-draft-link svg { width: 12px; height: 12px; }
+
+    .task-draft-card {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+      padding: 20px 24px 18px;
+      max-height: 52vh;
+      overflow-y: auto;
+    }
+    .task-draft-card[hidden] { display: none; }
+    .task-draft-card::-webkit-scrollbar { width: 6px; }
+    .task-draft-card::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+    .task-draft-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .task-draft-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: #f2f2f2;
+      color: #666;
+      font-size: 12px;
+    }
+    .task-draft-visible {
+      margin-left: auto;
+      font-size: 13px;
+      color: #888;
+    }
+    .task-draft-hint {
+      font-size: 13px;
+      color: #666;
+      margin: 14px 0 20px;
+    }
+    .task-field { margin-bottom: 20px; }
+    .task-label {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .task-label .required { color: #333; font-weight: 400; }
+    .task-input,
+    .task-textarea,
+    .task-select {
+      width: 100%;
+      border: 1px solid #e6e6e6;
+      border-radius: 10px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1a1a1a;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .task-input::placeholder,
+    .task-textarea::placeholder { color: #b3b3b3; }
+    .task-input:focus,
+    .task-textarea:focus,
+    .task-select:focus {
+      border-color: #b9c2d0;
+      box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.08);
+    }
+    .task-textarea {
+      resize: vertical;
+      min-height: 96px;
+      line-height: 1.75;
+    }
+    .task-select-wrap { position: relative; }
+    .task-select {
+      appearance: none;
+      cursor: pointer;
+      color: #333;
+      padding-right: 42px;
+    }
+    .task-select.is-empty,
+    .task-input.is-empty { color: #b3b3b3; }
+    .task-select-chevron,
+    .task-date-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #666;
+      pointer-events: none;
+    }
+    .task-date-wrap { position: relative; }
+    .task-sep {
+      border: 0;
+      border-top: 1px solid #f0f0f0;
+      margin: 6px 0 18px;
+    }
+    .task-attach {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border: 1px dashed #dcdcdc;
+      border-radius: 10px;
+      background: #fff;
+      color: #444;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .task-attach:hover { background: #fafafa; border-color: #cfcfcf; }
+    .task-attach svg { width: 15px; height: 15px; }
+
+    /* Task actions */
+    .task-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .task-btn {
+      min-width: 84px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .task-btn-cancel { background: #f2f2f2; color: #333; }
+    .task-btn-cancel:hover { background: #e8e8e8; }
+    .task-btn-publish { background: #111; color: #fff; }
+    .task-btn-publish:hover { background: #2b2b2b; }
+    .task-btn:focus-visible { outline: 2px solid #4a6cf7; outline-offset: 2px; }
+
+    /* Selected attachments */
+    .task-attach-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .task-attach-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .task-attach-list:empty { display: none; }
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 8px 5px 5px;
+      border-radius: 8px;
+      background: #f2f3f5;
+      font-size: 13px;
+      color: #333;
+      max-width: 340px;
+    }
+    .chip-type {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 4px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: #fff;
+      flex-shrink: 0;
+      text-transform: lowercase;
+    }
+    .chip-type.is-html { background: #4a8bf5; }
+    .chip-type.is-md { background: #3f3f46; }
+    .chip-type.is-doc { background: #2b579a; }
+    .chip-type.is-xls { background: #217346; }
+    .chip-type.is-ppt { background: #c43e1c; }
+    .chip-type.is-pdf { background: #d93025; }
+    .chip-type.is-zip { background: #a07c3a; }
+    .chip-type.is-img { background: #7c3aed; }
+    .chip-type.is-file { background: #6b7280; }
+    .attach-chip .chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .attach-chip .chip-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #8a8a8a;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .attach-chip .chip-remove:hover { background: #e4e6ea; color: #555; }
+    .attach-chip .chip-remove svg { width: 11px; height: 11px; }
+
+    /* ========== File Picker Modal ========== */
+    .file-picker-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.35);
+      padding: 24px;
+    }
+    .file-picker-overlay.is-open { display: flex; }
+    .file-picker {
+      width: min(660px, 100%);
+      max-height: min(78vh, 640px);
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .file-picker-head {
+      padding: 20px 24px 0;
+      flex-shrink: 0;
+    }
+    .file-picker-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 14px;
+    }
+    .file-picker-tabs {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      border-bottom: 1px solid #eee;
+    }
+    .file-picker-tabs[hidden] { display: none; }
+    .fp-tab {
+      position: relative;
+      padding: 8px 0 12px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      color: #888;
+      cursor: pointer;
+    }
+    .fp-tab:hover { color: #444; }
+    .fp-tab.active {
+      color: #111;
+      font-weight: 600;
+    }
+    .fp-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: #111;
+    }
+    .fp-upload {
+      position: relative;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #555;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .fp-upload:hover { background: #f2f2f2; }
+    .fp-upload svg { width: 18px; height: 18px; }
+    .fp-upload::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #333;
+      color: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s;
+      z-index: 10;
+    }
+    .fp-upload:hover::after { opacity: 1; }
+
+    .file-picker-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 12px;
+    }
+    .file-picker-body::-webkit-scrollbar { width: 6px; }
+    .file-picker-body::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+    /* ===== 添加入口页 ===== */
+    .fp-entry {
+      padding: 6px 12px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .fp-entry-option {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ececec;
+      border-radius: 12px;
+      background: #fff;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .fp-entry-option:hover {
+      border-color: #dcdcdc;
+      background: #fafafa;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
+    }
+    .fp-entry-option:focus-visible { outline: 2px solid #4a6cf7; outline-offset: -2px; }
+    .fp-entry-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #f4f5f7;
+      color: #555;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fp-entry-icon svg { width: 19px; height: 19px; }
+    .fp-entry-text { min-width: 0; display: flex; flex-direction: column; }
+    .fp-entry-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 4px;
+    }
+    .fp-entry-desc {
+      font-size: 12.5px;
+      color: #999;
+      line-height: 1.5;
+    }
+    .fp-entry-arrow {
+      position: absolute;
+      top: 16px;
+      right: 14px;
+      width: 16px;
+      height: 16px;
+      color: #c4c4c4;
+      flex-shrink: 0;
+    }
+
+    /* 选择群文件后的返回栏 */
+    .fp-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 12px 0 2px;
+      padding: 4px 8px 4px 4px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #666;
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .fp-back:hover { background: #f2f2f2; color: #222; }
+    .fp-back svg { width: 14px; height: 14px; }
+    .fp-back-row {
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .fp-back-row[hidden] { display: none; }
+
+    .fp-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fp-row:focus-visible,
+    .fp-expand-btn:focus-visible {
+      outline: 2px solid #4a6cf7;
+      outline-offset: -2px;
+    }
+    .fp-row:hover { background: #f7f7f7; }
+    .fp-folder-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f4f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #555;
+    }
+    .fp-folder-icon svg { width: 20px; height: 20px; }
+    .fp-info { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .fp-name {
+      font-size: 14px;
+      color: #1a1a1a;
+      margin-bottom: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fp-meta {
+      font-size: 12px;
+      color: #999;
+    }
+    .fp-chevron {
+      width: 17px;
+      height: 17px;
+      color: #bbb;
+      flex-shrink: 0;
+    }
+    .fp-item { border-radius: 10px; }
+    .fp-expand-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #bbb;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.12s, color 0.12s;
+    }
+    .fp-expand-btn:hover { background: #ececec; color: #555; }
+    .fp-expand-btn svg {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.15s;
+    }
+    .fp-expand-btn.is-open svg { transform: rotate(90deg); }
+    .fp-children {
+      padding: 2px 0 6px 66px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .fp-children::-webkit-scrollbar { width: 6px; }
+    .fp-children::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+    .fp-children::-webkit-scrollbar-thumb:hover { background: #c4c4c4; }
+    .fp-child-row {
+      padding: 9px 12px;
+      border-radius: 8px;
+    }
+    .fp-child-row .fp-folder-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .fp-child-row .fp-folder-icon svg { width: 16px; height: 16px; }
+    .fp-empty-small {
+      padding: 16px;
+      font-size: 12.5px;
+    }
+    .fp-empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+    }
+    .fp-local-hint {
+      padding: 26px 16px 34px;
+      text-align: center;
+    }
+    .fp-local-hint .fp-local-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #f4f5f7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      margin-bottom: 14px;
+    }
+    .fp-local-hint .fp-local-icon svg { width: 26px; height: 26px; }
+    .fp-local-hint h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+    .fp-local-hint p {
+      font-size: 12.5px;
+      color: #999;
+      margin-bottom: 18px;
+    }
+    .fp-browse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #111;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .fp-browse-btn:hover { background: #2b2b2b; }
+    .fp-browse-btn svg { width: 15px; height: 15px; }
+
+    .file-picker-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+    .fp-count {
+      font-size: 12.5px;
+      color: #888;
+      margin-right: auto;
+    }
+    .fp-btn {
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .fp-btn-cancel { background: #f2f2f2; color: #555; }
+    .fp-btn-cancel:hover { background: #e9e9e9; }
+    .fp-btn-ok { background: #111; color: #fff; }
+    .fp-btn-ok:hover { background: #2b2b2b; }
+    .fp-btn-ok:disabled { background: #d5d5d5; cursor: not-allowed; }
+
+    .fp-row.is-checked { background: #f0f4ff; }
+    .fp-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #d0d0d0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .fp-row.is-checked .fp-check {
+      background: #111;
+      border-color: #111;
+    }
+    .fp-check svg { width: 12px; height: 12px; display: none; }
+    .fp-row.is-checked .fp-check svg { display: block; }
+
+    /* ========== Chat Body & Resources Drawer ========== */
+    .chat-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+    .chat-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header-action.is-active { background: #f2f2f2; color: #111; }
+
+    .resources-drawer {
+      width: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #fff;
+      border-left: 1px solid #f0f0f0;
+      transition: width 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .resources-drawer.is-open { width: 420px; }
+    .resources-drawer-inner {
+      width: 420px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .res-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 10px;
+      flex-shrink: 0;
+    }
+    .res-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #555;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+    .res-icon-btn:hover { background: #f2f2f2; }
+    .res-icon-btn svg { width: 17px; height: 17px; }
+    .res-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      background: #f2f2f2;
+      font-size: 13.5px;
+      color: #333;
+    }
+    .res-title-pill svg { width: 15px; height: 15px; color: #555; }
+    .res-head-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 3px;
+    }
+    .res-tabs {
+      display: flex;
+      gap: 22px;
+      padding: 0 18px;
+      border-bottom: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+    .res-tab {
+      position: relative;
+      padding: 10px 0 12px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #888;
+      cursor: pointer;
+    }
+    .res-tab:hover { color: #444; }
+    .res-tab.active { color: #111; font-weight: 600; }
+    .res-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: #111;
+    }
+
+    .res-search { padding: 12px 16px; flex-shrink: 0; }
+    .res-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f5f6f7;
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+    .res-search-box svg { width: 16px; height: 16px; color: #999; flex-shrink: 0; }
+    .res-search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: #333;
+    }
+    .res-search-box input::placeholder { color: #aaa; }
+
+    .res-crumb {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 18px 10px;
+      font-size: 13px;
+      color: #333;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .res-crumb-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #444;
+      cursor: pointer;
+      padding: 0;
+      margin-right: 2px;
+    }
+    .res-crumb-back:hover { background: #f2f2f2; }
+    .res-crumb-back svg { width: 15px; height: 15px; }
+    .res-crumb-sep { color: #c0c0c0; }
+    .res-crumb-item { color: #666; cursor: pointer; }
+    .res-crumb-item:hover { color: #111; }
+    .res-crumb-item.is-current { color: #111; }
+
+    .res-filter {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 2px 18px 0;
+      border-bottom: 1px solid #f4f4f4;
+      flex-shrink: 0;
+    }
+    .res-filter-tab {
+      position: relative;
+      padding: 7px 0 10px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+    }
+    .res-filter-tab:hover { color: #444; }
+    .res-filter-tab.active { color: #111; font-weight: 600; }
+    .res-filter-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: #111;
+    }
+    .res-filter-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 2px;
+      padding-bottom: 4px;
+    }
+    .res-filter-actions .res-icon-btn { width: 28px; height: 28px; }
+    .res-filter-actions .res-icon-btn svg { width: 16px; height: 16px; }
+
+    .res-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 10px 16px;
+    }
+    .res-list::-webkit-scrollbar { width: 6px; }
+    .res-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+    .res-file {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .res-file:hover { background: #f7f8f9; }
+    .res-file-icon {
+      width: 32px;
+      height: 34px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .res-file-icon.is-docx { background: #2b579a; }
+    .res-file-icon.is-pptx { background: #c8573a; }
+    .res-file-icon.is-xlsx { background: #217346; }
+    .res-file-icon.is-pdf { background: #d93025; }
+    .res-file-icon.is-md { background: #3f3f46; }
+    .res-file-icon.is-file { background: #6b7280; }
+    .res-file-info { min-width: 0; flex: 1; overflow: hidden; }
+    .res-file-name {
+      font-size: 13.5px;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+      display: block;
+    }
+    .res-file { min-width: 0; }
+    .res-file-meta { font-size: 12px; color: #999; }
+
+    /* File more actions */
+    .res-file-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #888;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      opacity: 0;
+      transition: opacity 0.12s, background 0.12s;
+      margin-top: 2px;
+    }
+    .res-file:hover .res-file-more,
+    .res-file-more.is-open { opacity: 1; }
+    .res-file-more:hover { background: #ececec; color: #333; }
+    .res-file-more svg { width: 16px; height: 16px; }
+
+    .res-menu {
+      position: fixed;
+      z-index: 600;
+      min-width: 210px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #ebebeb;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    }
+    .res-menu[hidden] { display: none; }
+    .res-menu-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #333;
+      text-align: left;
+      cursor: pointer;
+    }
+    .res-menu-row:hover { background: #f4f4f4; }
+    .res-menu-row svg { width: 17px; height: 17px; flex-shrink: 0; color: #555; }
+    .res-menu-row .res-menu-caret {
+      margin-left: auto;
+      width: 15px;
+      height: 15px;
+      color: #999;
+    }
+    .res-menu-row.danger { color: #e5484d; }
+    .res-menu-row.danger:hover { background: #fef1f1; }
+    .res-menu-row.danger svg { color: #e5484d; }
+
+    @media (max-width: 900px) {
+      .resources-drawer.is-open {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 400;
+        width: min(400px, 92vw);
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+      }
+      .resources-drawer-inner { width: 100%; }
+    }
+
+    @media (max-width: 760px) {
+      .chat-header { padding: 14px 16px; }
+      .chat-inner { padding: 0 16px; }
+      .composer-wrap { padding: 10px 16px 16px; }
+      .task-draft-wrap { padding: 8px 16px 0; }
+      .task-draft-card { padding: 18px 18px 16px; max-height: 40vh; }
+      .message-row { max-width: 90%; }
+      .chat-header-actions { gap: 10px; }
+      .file-picker-overlay { padding: 12px; }
+      .file-picker { max-height: 86vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== Header ========== -->
+  <header class="chat-header">
+    <div class="chat-title-block">
+      <div class="chat-title">OmniX 小组</div>
+      <div class="chat-meta">11 人 · 4 个智能体</div>
+    </div>
+    <div class="chat-header-actions">
+      <button class="header-action" type="button" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+      </button>
+      <button class="header-action" type="button" aria-label="成员">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+        <span class="badge">15</span>
+      </button>
+      <button class="header-action" type="button" id="resourcesToggle" aria-label="资料" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+      </button>
+      <button class="header-action" type="button" aria-label="应用">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+        <span class="badge">1</span>
+      </button>
+      <button class="header-action" type="button" aria-label="待办">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="8.3 12.3 10.9 14.9 15.8 9.6" /></svg>
+      </button>
+      <button class="header-action" type="button" aria-label="足迹">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="6.6" rx="1.9" ry="2.3" transform="rotate(-18 8 6.6)" /><ellipse cx="12.6" cy="4.9" rx="1.9" ry="2.4" transform="rotate(-5 12.6 4.9)" /><ellipse cx="17" cy="6.6" rx="1.8" ry="2.2" transform="rotate(14 17 6.6)" /><path d="M12.5 10.2c3 0 5.4 2.7 5.4 6 0 2.6-1.9 4.4-4.5 4.4-1.5 0-2.4-.5-3.6-.5-1.1 0-1.7.5-2.7.5-1.7 0-2.9-1.3-2.9-3.2 0-3.7 3.7-7.2 8.3-7.2z" /></svg>
+      </button>
+      <button class="header-action" type="button" aria-label="侧栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><line x1="15" y1="4" x2="15" y2="20" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="chat-body">
+    <div class="chat-main">
+
+  <!-- ========== Messages ========== -->
+  <main class="chat-scroll">
+    <div class="chat-inner">
+
+      <div class="day-divider">
+        <div class="dot-line">群聊的开始</div>
+        <div class="date">11月4日 星期三</div>
+      </div>
+
+      <div class="system-note">
+        <span>戚献洪 创建了群「OmniX 小组」</span>
+      </div>
+
+      <div class="system-note">
+        <span>戚献洪 邀请 陈慧斌、赵楠 等 14 位成员加入群聊 &nbsp;
+          <span class="link">查看名单
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+          </span>
+        </span>
+      </div>
+
+      <div class="message-row">
+        <div class="message-avatar avatar-gray">戚</div>
+        <div class="message-body">
+          <div class="message-author">戚献洪</div>
+          <div class="bubble">滴滴滴</div>
+          <div class="message-tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <span class="time">14:57</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-row">
+        <div class="message-avatar avatar-photo"></div>
+        <div class="message-body">
+          <div class="message-author">陈慧斌</div>
+          <div class="bubble">no didi</div>
+          <div class="message-tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <span class="time">14:57</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-row">
+        <div class="message-avatar avatar-blue">孙</div>
+        <div class="message-body">
+          <div class="message-author">孙礼飞</div>
+          <div class="bubble">didida</div>
+          <div class="message-tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <span class="time">15:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-row self">
+        <div class="message-avatar avatar-green">赵</div>
+        <div class="message-body">
+          <div class="bubble">no bibi</div>
+          <div class="message-tools">
+            <span class="time">15:01</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="back-to-latest">
+        <button type="button" onclick="scrollToLatest()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></svg>
+          回到最新消息
+        </button>
+      </div>
+
+      <div class="message-row">
+        <div class="message-avatar avatar-gray">戚</div>
+        <div class="message-body">
+          <div class="message-author">戚献洪</div>
+          <div class="bubble"><span class="mention">@产品经理</span> 给大家来个开场白</div>
+          <div class="message-tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+            <span class="time">15:08</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========== Task Draft Panel ========== -->
+  <div class="task-draft-wrap" id="taskDraftWrap">
+    <div class="task-draft-inner">
+      <div class="task-draft-bar">
+        <button class="task-draft-collapse" id="taskDraftToggle" type="button" aria-expanded="true" aria-controls="taskDraftCard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+          收起
+        </button>
+        <a class="task-draft-link" href="#">
+          点卡片进待办面板
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+        </a>
+      </div>
+
+      <section class="task-draft-card" id="taskDraftCard">
+        <div class="task-draft-head">
+          <span class="task-draft-status">待发布</span>
+          <span class="task-draft-visible">可见范围：产品交流群</span>
+        </div>
+        <p class="task-draft-hint">AI 已生成，请核对并修改后发布</p>
+
+        <div class="task-field">
+          <label class="task-label" for="taskTitle">任务标题<span class="required">（必填）</span></label>
+          <input class="task-input" id="taskTitle" type="text" value="写一篇文章" />
+        </div>
+
+        <div class="task-field">
+          <label class="task-label" for="taskDesc">任务描述<span class="required">（必填）</span></label>
+          <textarea class="task-textarea" id="taskDesc" rows="5">任务目标：撰写一篇文章。
+待确认：文章主题、用途、受众、篇幅、风格、参考资料、交付格式及截止时间。
+建议步骤：先确认上述信息，再据此撰写并交付文章。
+验收要点：文章内容与确认后的主题和要求一致。</textarea>
+        </div>
+
+        <div class="task-field">
+          <label class="task-label" for="taskAssignee">接收人<span class="required">（必填）</span></label>
+          <div class="task-select-wrap">
+            <select class="task-select is-empty" id="taskAssignee">
+              <option value="" selected>选择人员</option>
+              <option>戚献洪</option>
+              <option>陈慧斌</option>
+              <option>孙礼飞</option>
+              <option>赵楠</option>
+            </select>
+            <svg class="task-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+          </div>
+        </div>
+
+        <div class="task-field">
+          <label class="task-label" for="taskDeadline">截止时间<span class="required">（必填）</span></label>
+          <div class="task-date-wrap">
+            <input class="task-input is-empty" id="taskDeadline" type="text" placeholder="请选择截止日期和时间" onfocus="this.type='datetime-local'; this.classList.remove('is-empty');" onblur="if(!this.value){this.type='text'; this.classList.add('is-empty');}" />
+            <svg class="task-date-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="3" y1="11" x2="21" y2="11" /></svg>
+          </div>
+        </div>
+
+        <hr class="task-sep" />
+
+        <div class="task-attach-block">
+          <div class="task-attach-list" id="taskAttachList"></div>
+          <div>
+            <button class="task-attach" type="button" id="taskAttachBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+              选文件
+            </button>
+          </div>
+        </div>
+
+        <div class="task-actions">
+          <button class="task-btn task-btn-cancel" type="button" id="taskCancelBtn">取消</button>
+          <button class="task-btn task-btn-publish" type="button" id="taskPublishBtn">发布</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========== Composer ========== -->
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea rows="2" placeholder="今天帮你做些什么？输入 @ 提醒成员，/ 快捷操作"></textarea>
+      <div class="composer-footer">
+        <button class="composer-tool" type="button" aria-label="提及成员">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
+        </button>
+        <button class="composer-tool composer-tool-slash" type="button" aria-label="快捷操作">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="17.5" y1="3.5" x2="6.5" y2="20.5" /></svg>
+        </button>
+        <button class="composer-tool" type="button" aria-label="添加附件">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+        </button>
+        <button class="composer-send" type="button" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M21.7 2.3a1 1 0 0 1 .2 1.1l-7.4 17.4a1 1 0 0 1-1.85-.05L10.2 14.1 3.55 11.6a1 1 0 0 1-.05-1.85L20.9 2.1a1 1 0 0 1 .8.2z" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+    </div><!-- /chat-main -->
+
+    <!-- ========== Resources Drawer ========== -->
+    <aside class="resources-drawer" id="resourcesDrawer" aria-label="资料">
+      <div class="resources-drawer-inner">
+        <div class="res-head">
+          <button class="res-icon-btn" type="button" id="resCollapseBtn" aria-label="收起资料面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="15" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+          </button>
+          <span class="res-title-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+            资料
+          </span>
+          <div class="res-head-actions">
+            <button class="res-icon-btn" type="button" aria-label="展开">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+            </button>
+            <button class="res-icon-btn" type="button" aria-label="侧栏">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><line x1="15" y1="4" x2="15" y2="20" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="res-tabs" role="tablist">
+          <button class="res-tab active" type="button" role="tab" data-res-scope="channel">频道资料库</button>
+          <button class="res-tab" type="button" role="tab" data-res-scope="mine">我的任务资料</button>
+        </div>
+
+        <div class="res-search">
+          <div class="res-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input type="text" id="resSearchInput" placeholder="搜索文件名称" />
+          </div>
+        </div>
+
+        <div class="res-crumb" id="resCrumb">
+          <button class="res-crumb-back" type="button" id="resBackBtn" aria-label="返回上一级" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+          </button>
+          <span class="res-crumb-item" id="resCrumbRoot">频道资料库</span>
+          <span class="res-crumb-sep">›</span>
+          <span class="res-crumb-item" id="resCrumbAll">全部</span>
+          <span class="res-crumb-sep" id="resCrumbSep2">›</span>
+          <span class="res-crumb-item is-current" id="resCrumbCurrent">AI产品相关</span>
+        </div>
+
+        <div class="res-filter">
+          <button class="res-filter-tab active" type="button" data-res-filter="all">全部</button>
+          <button class="res-filter-tab" type="button" data-res-filter="provided">人员提供</button>
+          <button class="res-filter-tab" type="button" data-res-filter="ai">AI生成</button>
+          <div class="res-filter-actions">
+            <button class="res-icon-btn" type="button" aria-label="上传本地文件" data-tooltip="上传本地文件">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+            </button>
+            <button class="res-icon-btn" type="button" aria-label="新建文件夹">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /><line x1="12" y1="11" x2="12" y2="17" /><line x1="9" y1="14" x2="15" y2="14" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="res-list" id="resList"></div>
+      </div>
+    </aside>
+  </div><!-- /chat-body -->
+
+  <!-- ========== File Picker Modal ========== -->
+  <div class="file-picker-overlay" id="filePickerOverlay">
+    <div class="file-picker" role="dialog" aria-modal="true" aria-label="添加文件">
+      <div class="file-picker-head">
+        <div class="file-picker-title">添加文件</div>
+        <div class="file-picker-tabs" id="fpTabs" hidden>
+          <button class="fp-tab active" type="button" data-tab="group">全部</button>
+          <button class="fp-tab" type="button" data-tab="provided">人员提供</button>
+          <button class="fp-tab" type="button" data-tab="ai">AI生成</button>
+        </div>
+      </div>
+
+      <div class="fp-back-row" id="fpBackRow" hidden>
+        <button class="fp-back" type="button" id="fpBackBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+          返回
+        </button>
+      </div>
+
+      <div class="file-picker-body" id="fpBody"></div>
+
+      <div class="file-picker-foot">
+        <span class="fp-count" id="fpCount">已选 0 项</span>
+        <button class="fp-btn fp-btn-cancel" type="button" id="fpCancelBtn">取消</button>
+        <button class="fp-btn fp-btn-ok" type="button" id="fpOkBtn" disabled>确定</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fpLocalInput" multiple hidden />
+
+  <!-- ========== Resource File Menu ========== -->
+  <div class="res-menu" id="resMenu" hidden>
+    <button class="res-menu-row" type="button" data-res-action="download">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+      下载
+    </button>
+    <button class="res-menu-row" type="button" data-res-action="rename">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" /></svg>
+      重命名
+    </button>
+    <button class="res-menu-row" type="button" data-res-action="move">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /><polyline points="14 12 17 15 14 18" /><line x1="9" y1="15" x2="17" y2="15" /></svg>
+      移动到
+      <svg class="res-menu-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+    </button>
+    <button class="res-menu-row danger" type="button" data-res-action="delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+      从频道资料库删除
+    </button>
+  </div>
+
+  <script>
+    function scrollToLatest() {
+      const scroller = document.querySelector('.chat-scroll');
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    }
+    window.addEventListener('load', scrollToLatest);
+
+    // 待发布任务卡片收起 / 展开
+    (function () {
+      const toggle = document.getElementById('taskDraftToggle');
+      const card = document.getElementById('taskDraftCard');
+      if (!toggle || !card) return;
+      toggle.addEventListener('click', function () {
+        card.hidden = !card.hidden;
+        const collapsed = card.hidden;
+        toggle.classList.toggle('collapsed', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+    })();
+
+    // 任务草稿：取消 / 发布
+    (function () {
+      const wrap = document.getElementById('taskDraftWrap');
+      const card = document.getElementById('taskDraftCard');
+      const cancelBtn = document.getElementById('taskCancelBtn');
+      const publishBtn = document.getElementById('taskPublishBtn');
+      if (!wrap || !card) return;
+
+      function showSystemNote(text) {
+        const inner = document.querySelector('.chat-inner');
+        if (!inner) return;
+        const note = document.createElement('div');
+        note.className = 'system-note';
+        note.innerHTML = '<span>' + text + '</span>';
+        inner.appendChild(note);
+      }
+
+      function scrollChatToBottom() {
+        const scroller = document.querySelector('.chat-scroll');
+        if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      }
+
+      cancelBtn.addEventListener('click', function () {
+        wrap.hidden = true;
+      });
+
+      publishBtn.addEventListener('click', function () {
+        const title = document.getElementById('taskTitle').value.trim();
+        const assignee = document.getElementById('taskAssignee').value;
+        if (!title) {
+          window.alert('请填写任务标题');
+          return;
+        }
+        if (!assignee) {
+          window.alert('请选择接收人');
+          return;
+        }
+        showSystemNote('赵楠 发布了一个任务「' + title + '」');
+        wrap.hidden = true;
+        scrollChatToBottom();
+      });
+    })();
+
+    // ===== 选文件弹窗 =====
+    (function () {
+      const GROUP_FILES = [
+        { id: 'g1', name: 'AI产品相关', owner: '赵楠', subdirs: 0, files: 2, tab: 'group',
+          children: [
+            { name: '产品需求文档.docx', size: '128 KB' },
+            { name: '原型交互说明.pdf', size: '2.4 MB' }
+          ] },
+        { id: 'g2', name: '聊天文件', owner: '孙礼飞', subdirs: 0, files: 18, tab: 'group',
+          children: [
+            { name: '聊天记录导出.txt', size: '56 KB' },
+            { name: '会议录屏.mp4', size: '86 MB' },
+            { name: '群成员名单.xlsx', size: '24 KB' },
+            { name: '设计稿v3.fig', size: '12 MB' },
+            { name: '产品路线图.pptx', size: '4.8 MB' },
+            { name: '周会纪要.docx', size: '38 KB' },
+            { name: '竞品分析.pdf', size: '3.2 MB' },
+            { name: '接口文档.md', size: '16 KB' },
+            { name: '需求评审记录.txt', size: '21 KB' },
+            { name: '数据统计表.xlsx', size: '128 KB' },
+            { name: '用户反馈汇总.xlsx', size: '96 KB' },
+            { name: '培训视频.mp4', size: '142 MB' },
+            { name: '品牌视觉规范.pdf', size: '8.6 MB' },
+            { name: '测试用例.docx', size: '74 KB' },
+            { name: '部署说明.md', size: '11 KB' },
+            { name: '合同扫描件.pdf', size: '5.4 MB' },
+            { name: '预算表.xlsx', size: '42 KB' },
+            { name: '归档资料.zip', size: '36 MB' }
+          ] },
+        { id: 'g3', name: '任务集', owner: '孙礼飞', subdirs: 5, files: 7, tab: 'group',
+          children: [
+            { name: '任务清单.md', size: '8 KB' },
+            { name: '交付材料.zip', size: '34 MB' }
+          ] }
+      ];
+      const PROVIDED_FILES = [
+        { id: 'p1', name: '需求说明v2.docx', owner: '戚献洪', size: '86 KB', tab: 'provided' },
+        { id: 'p2', name: '竞品调研.xlsx', owner: '陈慧斌', size: '412 KB', tab: 'provided' }
+      ];
+      const AI_FILES = [
+        { id: 'a1', name: '文章初稿.md', owner: 'AI 生成', size: '12 KB', tab: 'ai' },
+        { id: 'a2', name: '会议纪要摘要.docx', owner: 'AI 生成', size: '34 KB', tab: 'ai' }
+      ];
+
+      const overlay = document.getElementById('filePickerOverlay');
+      const body = document.getElementById('fpBody');
+      const countEl = document.getElementById('fpCount');
+      const okBtn = document.getElementById('fpOkBtn');
+      const cancelBtn = document.getElementById('fpCancelBtn');
+      const tabsEl = document.getElementById('fpTabs');
+      const backRow = document.getElementById('fpBackRow');
+      const backBtn = document.getElementById('fpBackBtn');
+      const localInput = document.getElementById('fpLocalInput');
+      const attachBtn = document.getElementById('taskAttachBtn');
+      const chipList = document.getElementById('taskAttachList');
+
+      const selected = new Map(); // id -> file object
+      let currentTab = 'all';
+      let view = 'entry'; // entry | group
+
+      const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>';
+      const fileIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>';
+      const chevronIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>';
+      const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>';
+
+      const expanded = new Set();
+
+      function itemsFor(tab) {
+        if (tab === 'provided') return PROVIDED_FILES;
+        if (tab === 'ai') return AI_FILES;
+        return GROUP_FILES;
+      }
+
+      function childRowHtml(folder, child, index) {
+        const id = folder.id + '-c' + index;
+        const checked = selected.has(id) ? ' is-checked' : '';
+        return '<button class="fp-row fp-child-row' + checked + '" type="button" data-id="' + id + '" data-child-of="' + folder.id + '" data-child-index="' + index + '">' +
+          '<span class="fp-folder-icon fp-file-icon">' + fileIcon + '</span>' +
+          '<span class="fp-info"><span class="fp-name">' + child.name + '</span>' +
+          '<span class="fp-meta">' + folder.name + ' · ' + child.size + '</span></span>' +
+          '<span class="fp-check">' + checkIcon + '</span>' +
+        '</button>';
+      }
+
+      function rowHtml(item) {
+        const isFolder = item.tab === 'group';
+        const meta = isFolder
+          ? item.owner + ' 创建 · 子目录 ' + item.subdirs + ' · 文件 ' + item.files
+          : item.owner + ' · ' + item.size;
+        const checked = selected.has(item.id) ? ' is-checked' : '';
+        const isOpen = expanded.has(item.id);
+        let html = '<div class="fp-item' + (isOpen ? ' is-expanded' : '') + '">' +
+          '<div class="fp-row' + checked + '" data-id="' + item.id + '" role="button" tabindex="0">' +
+            '<span class="fp-folder-icon">' + (isFolder ? folderIcon : fileIcon) + '</span>' +
+            '<span class="fp-info"><span class="fp-name">' + item.name + '</span>' +
+            '<span class="fp-meta">' + meta + '</span></span>' +
+            '<span class="fp-check">' + checkIcon + '</span>' +
+            (isFolder
+              ? '<button class="fp-expand-btn' + (isOpen ? ' is-open' : '') + '" type="button" data-expand="' + item.id + '" aria-label="展开文件列表">' + chevronIcon + '</button>'
+              : '') +
+          '</div>';
+        if (isFolder && isOpen) {
+          html += '<div class="fp-children">' +
+            (item.children && item.children.length
+              ? item.children.map(function (child, idx) { return childRowHtml(item, child, idx); }).join('')
+              : '<div class="fp-empty fp-empty-small">文件夹为空</div>') +
+          '</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function findItem(id) {
+        const all = GROUP_FILES.concat(PROVIDED_FILES, AI_FILES);
+        const direct = all.find(function (it) { return it.id === id; });
+        if (direct) return direct;
+        // 子文件：g1-c0
+        const m = id.match(/^(.+)-c(\d+)$/);
+        if (!m) return null;
+        const folder = GROUP_FILES.find(function (it) { return it.id === m[1]; });
+        if (!folder || !folder.children) return null;
+        const child = folder.children[Number(m[2])];
+        if (!child) return null;
+        return { id: id, name: child.name, owner: folder.name, size: child.size, tab: 'group-child' };
+      }
+
+      function renderEntry() {
+        body.innerHTML =
+          '<div class="fp-entry">' +
+            '<button class="fp-entry-option" type="button" id="fpEntryGroup">' +
+              '<span class="fp-entry-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg></span>' +
+              '<span class="fp-entry-text">' +
+                '<span class="fp-entry-name">选择群文件</span>' +
+                '<span class="fp-entry-desc">从群内已有文件中选择，支持按来源筛选</span>' +
+              '</span>' +
+              '<svg class="fp-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>' +
+            '</button>' +
+            '<button class="fp-entry-option" type="button" id="fpEntryUpload">' +
+              '<span class="fp-entry-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg></span>' +
+              '<span class="fp-entry-text">' +
+                '<span class="fp-entry-name">上传新文件</span>' +
+                '<span class="fp-entry-desc">从本地选择文件上传到群</span>' +
+              '</span>' +
+              '<svg class="fp-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>' +
+            '</button>' +
+          '</div>';
+
+        body.querySelector('#fpEntryGroup').addEventListener('click', function () {
+          view = 'group';
+          syncChrome();
+          render();
+        });
+        body.querySelector('#fpEntryUpload').addEventListener('click', function () {
+          localInput.click();
+        });
+      }
+
+      function syncChrome() {
+        const isEntry = view === 'entry';
+        tabsEl.hidden = isEntry;
+        backRow.hidden = isEntry;
+      }
+
+      function render() {
+        if (view === 'entry') {
+          renderEntry();
+          return;
+        }
+        const items = itemsFor(currentTab);
+        body.innerHTML = items.length
+          ? items.map(rowHtml).join('')
+          : '<div class="fp-empty">暂无文件</div>';
+
+        body.querySelectorAll('.fp-row[data-id]').forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            if (e.target.closest('.fp-expand-btn')) return;
+            const id = row.getAttribute('data-id');
+            const item = findItem(id);
+            if (!item) return;
+            if (selected.has(id)) selected.delete(id);
+            else selected.set(id, item);
+            row.classList.toggle('is-checked', selected.has(id));
+            syncFoot();
+          });
+        });
+
+        body.querySelectorAll('.fp-expand-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-expand');
+            if (expanded.has(id)) expanded.delete(id);
+            else expanded.add(id);
+            render();
+          });
+        });
+      }
+
+      function syncFoot() {
+        countEl.textContent = '已选 ' + selected.size + ' 项';
+        okBtn.disabled = selected.size === 0;
+      }
+
+      function openPicker() {
+        view = 'entry';
+        syncChrome();
+        overlay.classList.add('is-open');
+        render();
+        syncFoot();
+      }
+
+      function closePicker() {
+        overlay.classList.remove('is-open');
+      }
+
+      function fileTypeInfo(name) {
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        if (ext === 'html' || ext === 'htm') return { label: 'UI', cls: 'is-html' };
+        if (ext === 'md' || ext === 'markdown') return { label: 'md', cls: 'is-md' };
+        if (ext === 'doc' || ext === 'docx') return { label: 'doc', cls: 'is-doc' };
+        if (ext === 'xls' || ext === 'xlsx' || ext === 'csv') return { label: 'xls', cls: 'is-xls' };
+        if (ext === 'ppt' || ext === 'pptx') return { label: 'ppt', cls: 'is-ppt' };
+        if (ext === 'pdf') return { label: 'pdf', cls: 'is-pdf' };
+        if (ext === 'zip' || ext === 'rar' || ext === '7z') return { label: 'zip', cls: 'is-zip' };
+        if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'fig', 'sketch'].indexOf(ext) > -1) return { label: ext, cls: 'is-img' };
+        return { label: ext ? ext.slice(0, 4) : 'file', cls: 'is-file' };
+      }
+
+      function renderChips() {
+        chipList.innerHTML = Array.from(selected.values()).map(function (f) {
+          const type = fileTypeInfo(f.name);
+          return '<span class="attach-chip">' +
+            '<span class="chip-type ' + type.cls + '">' + type.label + '</span>' +
+            '<span class="chip-name">' + f.name + '</span>' +
+            '<button class="chip-remove" type="button" data-id="' + f.id + '" aria-label="移除">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>' +
+            '</button>' +
+          '</span>';
+        }).join('');
+        chipList.querySelectorAll('.chip-remove').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-id');
+            selected.delete(id);
+            renderChips();
+            if (overlay.classList.contains('is-open')) render();
+          });
+        });
+      }
+
+      attachBtn.addEventListener('click', openPicker);
+      cancelBtn.addEventListener('click', closePicker);
+      backBtn.addEventListener('click', function () {
+        view = 'entry';
+        syncChrome();
+        render();
+      });
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closePicker();
+      });
+      okBtn.addEventListener('click', function () {
+        renderChips();
+        closePicker();
+        const card = document.getElementById('taskDraftCard');
+        if (card) card.scrollTop = card.scrollHeight;
+      });
+
+      document.querySelectorAll('.fp-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.fp-tab').forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+          });
+          currentTab = tab.getAttribute('data-tab');
+          render();
+        });
+      });
+
+      // 上传按钮在入口页；这里仅处理本地文件选择结果
+      localInput.addEventListener('change', function () {
+        Array.from(localInput.files || []).forEach(function (file, idx) {
+          const id = 'local-' + file.name + '-' + idx;
+          selected.set(id, { id: id, name: file.name, owner: '本地文件', size: '', tab: 'local' });
+        });
+        localInput.value = '';
+        view = 'group';
+        currentTab = 'all';
+        syncChrome();
+        render();
+        syncFoot();
+      });
+    })();
+
+    // ===== 右侧资料抽屉 =====
+    (function () {
+      const RES_DATA = {
+        channel: {
+          'AI产品相关': [
+            { name: '智能面料识别系统操作手册.docx', owner: '赵楠', time: '11/09 09:09', size: '4.4 MB', source: 'provided' },
+            { name: '思维特面料智能识别AI一体机-产品解决方案.pptx', owner: '赵楠', time: '11/09 09:09', size: '15.8 MB', source: 'provided' }
+          ],
+          '聊天文件': [
+            { name: '聊天记录导出.txt', owner: '孙礼飞', time: '11/08 18:41', size: '56 KB', source: 'provided' },
+            { name: '会议录屏.mp4', owner: '孙礼飞', time: '11/08 17:20', size: '86 MB', source: 'provided' },
+            { name: '群成员名单.xlsx', owner: '孙礼飞', time: '11/08 16:12', size: '24 KB', source: 'provided' },
+            { name: '设计稿v3.fig', owner: '孙礼飞', time: '11/08 15:05', size: '12 MB', source: 'provided' },
+            { name: '周会纪要.docx', owner: '戚献洪', time: '11/08 14:32', size: '38 KB', source: 'ai' },
+            { name: '竞品分析.pdf', owner: '陈慧斌', time: '11/08 11:16', size: '3.2 MB', source: 'provided' }
+          ],
+          '任务集': [
+            { name: '任务清单.md', owner: '孙礼飞', time: '11/07 20:03', size: '8 KB', source: 'ai' },
+            { name: '交付材料.zip', owner: '孙礼飞', time: '11/07 19:44', size: '34 MB', source: 'provided' },
+            { name: '文章初稿.md', owner: 'AI 生成', time: '11/07 18:20', size: '12 KB', source: 'ai' },
+            { name: '会议纪要摘要.docx', owner: 'AI 生成', time: '11/07 17:55', size: '34 KB', source: 'ai' }
+          ]
+        },
+        mine: {
+          'AI产品相关': [
+            { name: '我的产品笔记.md', owner: '赵楠', time: '11/10 10:22', size: '18 KB', source: 'provided' }
+          ],
+          '聊天文件': [
+            { name: '需求说明v2.docx', owner: '戚献洪', time: '11/09 14:30', size: '86 KB', source: 'provided' },
+            { name: '竞品调研.xlsx', owner: '陈慧斌', time: '11/09 13:12', size: '412 KB', source: 'provided' }
+          ],
+          '任务集': [
+            { name: '我的待办清单.md', owner: '赵楠', time: '11/09 09:40', size: '6 KB', source: 'ai' }
+          ]
+        }
+      };
+
+      const drawer = document.getElementById('resourcesDrawer');
+      const toggleBtn = document.getElementById('resourcesToggle');
+      const collapseBtn = document.getElementById('resCollapseBtn');
+      const listEl = document.getElementById('resList');
+      const searchInput = document.getElementById('resSearchInput');
+      const backBtn = document.getElementById('resBackBtn');
+      const crumbRoot = document.getElementById('resCrumbRoot');
+      const crumbAll = document.getElementById('resCrumbAll');
+      const crumbSep2 = document.getElementById('resCrumbSep2');
+      const crumbCurrent = document.getElementById('resCrumbCurrent');
+
+      const resMenu = document.getElementById('resMenu');
+      let menuFile = null;
+
+      let scope = 'channel';
+      let filter = 'all';
+      let query = '';
+      let folder = 'AI产品相关';
+
+      function openFileMenu(btn, file) {
+        menuFile = file;
+        resMenu.hidden = false;
+        listEl.querySelectorAll('.res-file-more').forEach(function (b) {
+          b.classList.toggle('is-open', b === btn);
+        });
+        const rect = btn.getBoundingClientRect();
+        const menuH = resMenu.offsetHeight;
+        const menuW = resMenu.offsetWidth;
+        let top = rect.bottom + 6;
+        if (top + menuH > window.innerHeight - 8) {
+          top = Math.max(8, rect.top - menuH - 6);
+        }
+        let left = rect.right - menuW;
+        if (left < 8) left = 8;
+        if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+        resMenu.style.top = top + 'px';
+        resMenu.style.left = left + 'px';
+      }
+
+      function closeFileMenu() {
+        resMenu.hidden = true;
+        listEl.querySelectorAll('.res-file-more').forEach(function (b) {
+          b.classList.remove('is-open');
+        });
+        menuFile = null;
+      }
+
+      resMenu.querySelectorAll('.res-menu-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+          const action = row.getAttribute('data-res-action');
+          const file = menuFile;
+          closeFileMenu();
+          if (!file) return;
+          if (action === 'rename') {
+            const val = window.prompt('重命名', file.name);
+            if (val && val.trim()) {
+              file.name = val.trim();
+              render();
+            }
+          } else if (action === 'delete') {
+            const folders = RES_DATA[scope];
+            Object.keys(folders).forEach(function (key) {
+              const list = folders[key];
+              const i = list.indexOf(file);
+              if (i > -1) list.splice(i, 1);
+            });
+            render();
+          }        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!resMenu.hidden && !e.target.closest('.res-menu') && !e.target.closest('.res-file-more')) {
+          closeFileMenu();
+        }
+      });
+      document.querySelector('.res-list').addEventListener('scroll', closeFileMenu);
+
+      function typeInfo(name) {
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        if (ext === 'docx' || ext === 'doc') return { label: 'W', cls: 'is-docx' };
+        if (ext === 'pptx' || ext === 'ppt') return { label: 'P', cls: 'is-pptx' };
+        if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') return { label: 'X', cls: 'is-xlsx' };
+        if (ext === 'pdf') return { label: 'PDF', cls: 'is-pdf' };
+        if (ext === 'md' || ext === 'txt') return { label: 'MD', cls: 'is-md' };
+        return { label: 'F', cls: 'is-file' };
+      }
+
+      function setOpen(open) {
+        drawer.classList.toggle('is-open', open);
+        toggleBtn.classList.toggle('is-active', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      function syncCrumb() {
+        const folders = Object.keys(RES_DATA[scope]);
+        const isRoot = folder === null;
+        backBtn.hidden = isRoot;
+        crumbSep2.hidden = isRoot;
+        crumbCurrent.hidden = isRoot;
+        crumbAll.textContent = isRoot ? '全部' : '全部';
+        crumbAll.classList.toggle('is-current', isRoot);
+        if (!isRoot) crumbCurrent.textContent = folder;
+      }
+
+      function render() {
+        const folders = Object.keys(RES_DATA[scope]);
+        let files = [];
+        if (folder === null) {
+          folders.forEach(function (f) { files = files.concat(RES_DATA[scope][f]); });
+        } else {
+          files = (RES_DATA[scope][folder] || []).slice();
+        }
+        if (filter !== 'all') files = files.filter(function (f) { return f.source === filter; });
+        if (query) {
+          const q = query.toLowerCase();
+          files = files.filter(function (f) { return f.name.toLowerCase().indexOf(q) > -1; });
+        }
+
+        syncCrumb();
+
+        if (!files.length) {
+          listEl.innerHTML = '<div class="fp-empty">暂无文件</div>';
+          return;
+        }
+        listEl.innerHTML = files.map(function (f, idx) {
+          const t = typeInfo(f.name);
+          return '<div class="res-file" data-file-index="' + idx + '">' +
+            '<span class="res-file-icon ' + t.cls + '">' + t.label + '</span>' +
+            '<div class="res-file-info">' +
+              '<div class="res-file-name">' + f.name + '</div>' +
+              '<div class="res-file-meta">' + f.owner + ' · ' + f.time + ' · ' + f.size + '</div>' +
+            '</div>' +
+            '<button class="res-file-more" type="button" data-more-index="' + idx + '" aria-label="更多操作">' +
+              '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>' +
+            '</button>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('.res-file-more').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openFileMenu(btn, files[Number(btn.getAttribute('data-more-index'))]);
+          });
+        });
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        setOpen(!drawer.classList.contains('is-open'));
+      });
+      collapseBtn.addEventListener('click', function () { setOpen(false); });
+
+      document.querySelectorAll('.res-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.res-tab').forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+          });
+          scope = tab.getAttribute('data-res-scope');
+          folder = Object.keys(RES_DATA[scope])[0];
+          render();
+        });
+      });
+
+      document.querySelectorAll('.res-filter-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.res-filter-tab').forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+          });
+          filter = tab.getAttribute('data-res-filter');
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', function () {
+        query = searchInput.value.trim();
+        render();
+      });
+
+      backBtn.addEventListener('click', function () {
+        folder = crumbAll.classList.contains('is-current') ? folder : null;
+        render();
+      });
+      crumbRoot.addEventListener('click', function () { folder = null; render(); });
+      crumbAll.addEventListener('click', function () { folder = null; render(); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
