@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniX 群聊 - 暂无群聊</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #ffffff;
+      color: #1a1a1a;
+      display: flex;
+      overflow-y: auto;
+    }
+
+    .empty-wrap {
+      width: min(1180px, calc(100% - 48px));
+      margin: auto;
+      padding: 48px 0 56px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid #f0f0f0;
+      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-icon svg {
+      width: 34px;
+      height: 34px;
+      color: #333;
+    }
+
+    .empty-title {
+      margin-top: 30px;
+      font-size: 21px;
+      font-weight: 600;
+      color: #111;
+      letter-spacing: 0.2px;
+    }
+
+    .empty-sub {
+      margin: 12px auto 0;
+      max-width: 520px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #999;
+    }
+
+    .empty-btn {
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 200px;
+      padding: 12px 34px;
+      border: 0;
+      border-radius: 999px;
+      background: #111;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .empty-btn svg { width: 15px; height: 15px; }
+    .empty-btn:hover { background: #2b2b2b; }
+    .empty-btn:active { transform: scale(0.98); }
+    .empty-btn:focus-visible { outline: 2px solid #4a6cf7; outline-offset: 3px; }
+
+    .tpl-section { margin-top: 76px; }
+
+    .tpl-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    .tpl-note {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: #aaa;
+    }
+
+    .tpl-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      text-align: left;
+    }
+
+    .tpl-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      min-height: 208px;
+      padding: 18px 18px 16px;
+      border: 1px solid #ececec;
+      border-radius: 14px;
+      background: #fff;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .tpl-card:hover {
+      border-color: #dcdcdc;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.07);
+      transform: translateY(-2px);
+    }
+    .tpl-card:focus-visible { outline: 2px solid #4a6cf7; outline-offset: 2px; }
+
+    .tpl-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tpl-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f5f6f7;
+      color: #555;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tpl-icon svg { width: 17px; height: 17px; }
+    .tpl-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .tpl-desc {
+      margin-top: 12px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #999;
+      flex: 1;
+    }
+
+    .tpl-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .tpl-agents {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .tpl-agents .tpl-chip {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tpl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 3px;
+      border-radius: 999px;
+      background: #f5f6f7;
+      font-size: 11.5px;
+      color: #555;
+      white-space: nowrap;
+    }
+    .tpl-chip-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tpl-chip-person {
+      padding: 3px 9px;
+      color: #999;
+      background: transparent;
+      border: 1px dashed #e4e4e4;
+    }
+
+    @media (max-width: 900px) {
+      .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tpl-section { margin-top: 56px; }
+    }
+    @media (max-width: 560px) {
+      .empty-wrap { width: calc(100% - 40px); }
+      .tpl-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="empty-wrap">
+    <div class="empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    </div>
+
+    <h1 class="empty-title">和同事、Agent，在同一个空间推进工作</h1>
+    <p class="empty-sub">汇聚聊天、文件与各种数据源，让 Agent 充分理解工作背景，与人接续讨论、完成任务</p>
+
+    <button class="empty-btn" id="emptyCreateBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+      创建群聊
+    </button>
+
+    <section class="tpl-section" aria-label="群聊模板">
+      <div class="tpl-label">选择模板</div>
+      <div class="tpl-note">从常用办公场景开始，建群后可继续调整成员与智能体</div>
+
+      <div class="tpl-grid">
+        <button class="tpl-card" type="button" data-template="project">
+          <span class="tpl-head">
+            <span class="tpl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6" /><path d="M9 16h4" /></svg>
+            </span>
+            <span class="tpl-name">项目推进群</span>
+          </span>
+          <span class="tpl-desc">同步项目进度、拆解任务与待办，让 Agent 汇总风险与阻塞</span>
+          <span class="tpl-preview">
+            <span class="tpl-agents">
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#7f9bc8;">项</span>项目管理助手</span>
+            </span>
+            <span class="tpl-chip tpl-chip-person">+ 同事</span>
+          </span>
+        </button>
+
+        <button class="tpl-card" type="button" data-template="creative">
+          <span class="tpl-head">
+            <span class="tpl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6" /><path d="M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3z" /></svg>
+            </span>
+            <span class="tpl-name">创意讨论群</span>
+          </span>
+          <span class="tpl-desc">收集灵感与方案，由 Agent 记录要点并整理成可执行的创意文档</span>
+          <span class="tpl-preview">
+            <span class="tpl-agents">
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#b08fc8;">创</span>创意策划师</span>
+            </span>
+            <span class="tpl-chip tpl-chip-person">+ 同事</span>
+          </span>
+        </button>
+
+        <button class="tpl-card" type="button" data-template="supply">
+          <span class="tpl-head">
+            <span class="tpl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.5 4.21" /><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>
+            </span>
+            <span class="tpl-name">供应链采购群</span>
+          </span>
+          <span class="tpl-desc">联合采购与供应商管理，评估报价、交付与供应风险</span>
+          <span class="tpl-preview">
+            <span class="tpl-agents">
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#9ab96b;">采</span>供应链采购策略师</span>
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#b98f6b;">供</span>供应商评估专家</span>
+            </span>
+            <span class="tpl-chip tpl-chip-person">+ 同事</span>
+          </span>
+        </button>
+
+        <button class="tpl-card" type="button" data-template="sales">
+          <span class="tpl-head">
+            <span class="tpl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 5-6" /></svg>
+            </span>
+            <span class="tpl-name">销售攻坚群</span>
+          </span>
+          <span class="tpl-desc">拉通销售与售前，快速响应客户需求、推进商机与投标</span>
+          <span class="tpl-preview">
+            <span class="tpl-agents">
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#c8a27a;">销</span>销售教练</span>
+              <span class="tpl-chip"><span class="tpl-chip-avatar" style="background:#6b8fa8;">售</span>售前工程师</span>
+            </span>
+            <span class="tpl-chip tpl-chip-person">+ 同事</span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var TEMPLATES = {
+      project: { name: '项目推进群', agents: ['a9'] },
+      creative: { name: '创意讨论群', agents: ['a10'] },
+      supply: { name: '供应链采购群', agents: ['a6', 'a14'] },
+      sales: { name: '销售攻坚群', agents: ['a12', 'a13'] }
+    };
+
+    function requestCreate(templateKey) {
+      var template = templateKey ? TEMPLATES[templateKey] : null;
+      window.parent.postMessage({ type: 'openCreateGroup', template: template }, '*');
+    }
+
+    document.getElementById('emptyCreateBtn').addEventListener('click', function () {
+      requestCreate(null);
+    });
+
+    document.querySelectorAll('.tpl-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        requestCreate(card.getAttribute('data-template'));
+      });
+    });
+  </script>
+</body>
+</html>
