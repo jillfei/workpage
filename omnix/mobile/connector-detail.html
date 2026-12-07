@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f5" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="OMNIX 连接器详情，查看连接器能力说明与工具列表。" />
+    <title>连接器详情 · OMNIX</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./omnix-static.css" />
+  </head>
+  <body class="app-page">
+    <div class="mobile-stage">
+      <main class="app-shell">
+        <header class="app-header expert-detail-head">
+          <div class="header-leading">
+            <a class="res-back" href="./discover.html#disc-connectors" aria-label="返回连接器">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="./omnix-icons.svg#arrow-left"></use>
+              </svg>
+            </a>
+          </div>
+          <div class="header-brand">
+            <span class="header-title">连接器详情</span>
+          </div>
+          <div class="header-trailing"></div>
+        </header>
+
+        <section class="app-content expert-detail-content" aria-label="连接器详情">
+          <div class="page connector-detail">
+            <div class="connector-hero">
+              <span class="connector-hero-icon" id="connector-icon">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#library-big"></use>
+                </svg>
+              </span>
+              <h1 class="connector-hero-name" id="connector-name">垂类搜索</h1>
+              <button class="connector-add-btn" id="connector-add" type="button">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="./omnix-icons.svg#plus"></use>
+                </svg>
+                <span>添加</span>
+              </button>
+            </div>
+
+            <p class="connector-desc" id="connector-desc">
+              专业级数据查询服务，面向大模型应用，提供结构化位置数据查询和洞察服务，满足在处理基于位置的问答时的数据需求，同时支持医疗问答相关信息服务。
+            </p>
+
+            <section class="connector-tools">
+              <h2 class="connector-tools-title">
+                工具列表
+                <span class="connector-tools-count" id="connector-tool-count">2</span>
+              </h2>
+
+              <div class="connector-tool-list" id="connector-tool-list">
+                <div class="connector-tool">
+                  <div class="connector-tool-head">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#bolt"></use>
+                    </svg>
+                    <strong>01M3716GZ5P1PKPREZBMQD2YKE_medical_search</strong>
+                  </div>
+                  <p class="connector-tool-desc">
+                    检索医疗资料并回答健康问题。当用户询问症状、疾病、药物、检查、治疗、预防、营养或健康风险等医学信息时调用。不要用于诊断或开具处方。
+                  </p>
+                </div>
+                <div class="connector-tool">
+                  <div class="connector-tool-head">
+                    <svg class="icon" aria-hidden="true" focusable="false">
+                      <use href="./omnix-icons.svg#bolt"></use>
+                    </svg>
+                    <strong>01M3716GZ5P1PKPREZBMQD2YKE_poi_search</strong>
+                  </div>
+                  <p class="connector-tool-desc">
+                    搜索现实世界中的地点或商户。当用户想查找附近或指定区域内的餐馆、商店、景点、医院等地点，或按名称、类别、距离、营业时间筛选时调用。
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var name = params.get("name");
+        var desc = params.get("desc");
+        var installed = params.get("installed") === "1";
+
+        if (name) {
+          document.getElementById("connector-name").textContent = name;
+          document.title = name + " · OMNIX";
+        }
+        if (desc) {
+          document.getElementById("connector-desc").textContent = desc;
+        }
+
+        var toolSets = {
+          "垂类搜索": [
+            ["medical_search", "检索医疗资料并回答健康问题。当用户询问症状、疾病、药物、检查、治疗、预防、营养或健康风险等医学信息时调用。不要用于诊断或开具处方。"],
+            ["poi_search", "搜索现实世界中的地点或商户。当用户想查找附近或指定区域内的餐馆、商店、景点、医院等地点，或按名称、类别、距离、营业时间筛选时调用。"]
+          ],
+          "全球IP归属地查询": [
+            ["ip_lookup", "根据 IPv4 / IPv6 地址查询归属国家、省份、城市、运营商与经纬度等基础信息。"],
+            ["batch_ip_lookup", "批量查询多个 IP 的归属地信息，单次最多 1000 条，返回结构同上。"]
+          ],
+          "国内股票实时行情查询": [
+            ["stock_quote", "查询指定股票代码的实时价格、涨跌幅、成交量与换手率。"],
+            ["stock_company_info", "查询上市公司简介、行业分类、主营业务与上市信息。"],
+            ["stock_history", "按日期区间获取股票的历史 K 线数据，支持日、周、月粒度。"]
+          ],
+          "万方文献检索": [
+            ["literature_search", "按关键词、作者、机构检索万方期刊、学位论文与会议论文，返回标题、摘要与来源。"],
+            ["literature_detail", "根据文献 ID 获取完整的题录信息与参考文献列表。"]
+          ],
+          "天气预报查询": [
+            ["weather_now", "按城市名或经纬度查询当前实时天气，包括温度、湿度、风力与空气质量。"],
+            ["weather_forecast", "查询未来 7 天逐日天气预报与生活指数。"]
+          ],
+          "代码解释器": [
+            ["run_python", "在隔离沙箱中执行 Python 代码并返回标准输出、错误与生成的图表文件。"]
+          ]
+        };
+
+        var defaultTools = [
+          ["search", "按关键词检索该连接器提供的数据或资源，返回匹配条目列表。"],
+          ["detail", "根据条目 ID 获取完整详情字段。"]
+        ];
+
+        var tools = toolSets[name] || defaultTools;
+        var prefix = (params.get("prefix") || "01M3716GZ5P1PKPREZBMQD2YKE_");
+        var list = document.getElementById("connector-tool-list");
+        document.getElementById("connector-tool-count").textContent = String(tools.length);
+
+        list.innerHTML = tools.map(function (tool) {
+          return '<div class="connector-tool">' +
+            '<div class="connector-tool-head">' +
+            '<svg class="icon" aria-hidden="true" focusable="false"><use href="./omnix-icons.svg#bolt"></use></svg>' +
+            '<strong>' + prefix + tool[0] + '</strong>' +
+            '</div>' +
+            '<p class="connector-tool-desc">' + tool[1] + '</p>' +
+            '</div>';
+        }).join("");
+
+        var addBtn = document.getElementById("connector-add");
+        function renderInstalled() {
+          if (installed) {
+            addBtn.classList.add("is-added");
+            addBtn.innerHTML =
+              '<svg class="icon" aria-hidden="true" focusable="false"><use href="./omnix-icons.svg#check"></use></svg><span>已添加</span>';
+          }
+        }
+        renderInstalled();
+        addBtn.addEventListener("click", function () {
+          if (installed) return;
+          installed = true;
+          renderInstalled();
+        });
+      })();
+    </script>
+  </body>
+</html>

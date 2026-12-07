@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -39,7 +39,6 @@
   --shadow-sm: 0 5px 18px rgba(26, 29, 30, 0.055);
   --shadow-md: 0 18px 48px rgba(26, 29, 30, 0.12);
   --header-h: 72px;
-  --tabbar-h: 76px;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
@@ -242,6 +241,12 @@ summary::-webkit-details-marker {
   height: 21px;
 }
 
+#profileBack .icon {
+  width: 20px;
+  height: 20px;
+  margin-left: -1px;
+}
+
 .icon-button.is-plain {
   width: 36px;
   height: 36px;
@@ -353,50 +358,6 @@ summary::-webkit-details-marker {
   max-width: 760px;
   margin: 0 auto;
   animation: page-in 180ms ease-out;
-}
-
-.tabbar {
-  position: relative;
-  z-index: 25;
-  display: grid;
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  flex: 0 0 auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  padding: 5px 8px max(5px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-}
-
-.tabbar-item {
-  display: flex;
-  height: 62px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border-radius: 13px;
-  color: #a0a4a6;
-  font-size: 10px;
-  font-weight: 650;
-  transition:
-    background 150ms ease,
-    color 150ms ease;
-}
-
-.tabbar-item:hover {
-  background: var(--surface-soft);
-}
-
-.tabbar-item .icon {
-  width: 23px;
-  height: 23px;
-  font-size: 23px;
-}
-
-.tabbar-item.is-active {
-  color: var(--ink);
 }
 
 .primary-button,
@@ -1115,37 +1076,6 @@ button.settings-link {
   background: var(--teal);
 }
 
-.profile-version {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 24px 0 4px;
-  color: var(--ink-3);
-}
-
-.profile-version b {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  margin-bottom: 3px;
-  border-radius: 9px;
-  background: #202526;
-  color: #35dec2;
-  font-size: 8px;
-}
-
-.profile-version strong {
-  color: var(--ink-2);
-  font-size: 9px;
-  font-weight: 650;
-}
-
-.profile-version small {
-  font-size: 7px;
-}
-
 .app-shell:has(#theme-dark:checked) {
   --bg: #121415;
   --surface: #1d2021;
@@ -1232,16 +1162,11 @@ button.settings-link {
 @media (max-height: 720px) {
   :root {
     --header-h: 64px;
-    --tabbar-h: 68px;
   }
 
   .app-header {
     padding-top: max(8px, env(safe-area-inset-top));
     padding-bottom: 8px;
-  }
-
-  .tabbar-item {
-    height: 56px;
   }
 }
 
@@ -1463,7 +1388,11 @@ a.profile-identity:active {
     <div class="mobile-stage">
       <main class="app-shell">
         <header class="app-header">
-          <div class="header-leading"></div>
+          <div class="header-leading">
+            <a class="icon-button" href="./index.html?menu=1" id="profileBack" aria-label="返回上一页">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </a>
+          </div>
           <div class="header-brand">
             <span class="header-title">我的</span>
             <span class="header-subtitle"></span>
@@ -1588,34 +1517,8 @@ a.profile-identity:active {
               </div>
 
             </section>
-
-
-            <footer class="profile-version">
-
-              <strong>OmniX for Mobile</strong>
-              <small></small>
-            </footer>
           </div>
         </section>
-
-        <nav class="tabbar" aria-label="底部导航">
-          <a class="tabbar-item" href="./index.html">
-            <iconify-icon class="icon" icon="lucide:message-square-text"></iconify-icon>
-            <span>任务</span>
-          </a>
-          <a class="tabbar-item" href="./automations.html">
-            <iconify-icon class="icon" icon="lucide:calendar-clock"></iconify-icon>
-            <span>定时任务</span>
-          </a>
-          <a class="tabbar-item" href="./discover.html">
-            <iconify-icon class="icon" icon="lucide:compass"></iconify-icon>
-            <span>发现</span>
-          </a>
-          <a class="tabbar-item is-active" href="./profile.html" aria-current="page">
-            <iconify-icon class="icon" icon="lucide:user-round"></iconify-icon>
-            <span>我的</span>
-          </a>
-        </nav>
 
         <div class="sheet" id="feedback-modal" popover>
           <div class="sheet-card">
@@ -1750,6 +1653,19 @@ a.profile-identity:active {
         document.getElementById("logout-confirm").addEventListener("click", function () {
           window.location.href = "./login.html";
         });
+      })();
+
+      (function () {
+        var fromMap = {
+          assistant: { href: "./index.html?menu=1", label: "返回个人助手" },
+          tasks: { href: "./tasks.html?menu=1", label: "返回任务页" },
+          thread: { href: "./task-thread.html?menu=1", label: "返回会话详情" }
+        };
+        var from = fromMap[new URLSearchParams(location.search).get("from")];
+        if (!from) return;
+        var back = document.getElementById("profileBack");
+        back.href = from.href;
+        back.setAttribute("aria-label", from.label);
       })();
     </script>
   </body>

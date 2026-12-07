@@ -1,0 +1,528 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7f7" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="OMNIX 登录页，选择登录空间并使用账号登录。" />
+    <title>登录 · OMNIX</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #f6f7f7;
+        --surface: #ffffff;
+        --soft: #efefef;
+        --ink: #1d1f20;
+        --ink-2: #5c6164;
+        --ink-3: #9a9fa2;
+        --line: #e4e6e6;
+        --blue: #3b62e8;
+        --blue-soft: #e8ecfc;
+        --dark: #1a1c1d;
+        --radius-md: 14px;
+        --radius-pill: 999px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        display: flex;
+        min-height: 100dvh;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+        background: radial-gradient(120% 90% at 100% 0%, #eef2ff 0%, #f7f8f8 42%, #f6f7f7 100%);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
+      }
+
+      .login-panel {
+        width: min(420px, 100%);
+      }
+
+      .space-label {
+        color: var(--ink-3);
+        font-size: 14px;
+      }
+
+      .space-switch {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .space-option {
+        display: flex;
+        flex: 1 1 0;
+        height: 52px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--soft);
+        color: var(--ink-2);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .space-option.is-active {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .space-icon {
+        display: grid;
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        place-items: center;
+      }
+
+      .space-icon svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      .welcome {
+        margin-top: 36px;
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        text-align: center;
+      }
+
+      .welcome strong {
+        color: var(--blue);
+        font-weight: 700;
+      }
+
+      .welcome-sub {
+        margin-top: 12px;
+        color: var(--ink-3);
+        font-size: 14px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      .login-tabs {
+        display: flex;
+        gap: 26px;
+        margin-top: 40px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .login-tab {
+        position: relative;
+        padding: 0 2px 13px;
+        border: 0;
+        background: none;
+        color: var(--ink-3);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .login-tab.is-active {
+        color: var(--ink);
+      }
+
+      .login-tab.is-active::after {
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--blue);
+        content: "";
+      }
+
+      .login-form {
+        display: grid;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .field {
+        position: relative;
+      }
+
+      .field input {
+        width: 100%;
+        height: 54px;
+        padding: 0 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 150ms ease;
+      }
+
+      .field input::placeholder {
+        color: var(--ink-3);
+      }
+
+      .field input:focus {
+        border-color: var(--blue);
+      }
+
+      .field-password input {
+        padding-right: 52px;
+      }
+
+      .field-toggle {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--ink-3);
+        cursor: pointer;
+      }
+
+      .field-toggle svg {
+        width: 21px;
+        height: 21px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+      }
+
+      .submit-btn {
+        height: 54px;
+        margin-top: 8px;
+        border: 0;
+        border-radius: var(--radius-md);
+        background: var(--dark);
+        color: #ffffff;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 650;
+        transition: opacity 150ms ease;
+      }
+
+      .submit-btn:hover {
+        opacity: 0.9;
+      }
+
+      .agree-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 18px;
+        color: var(--ink-2);
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+
+      .agree-row input {
+        width: 17px;
+        height: 17px;
+        flex: 0 0 17px;
+        margin-top: 1px;
+        accent-color: var(--dark);
+      }
+
+      .agree-row a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .code-pane {
+        display: none;
+      }
+
+      .password-pane {
+        display: grid;
+        gap: 14px;
+      }
+
+      .login-panel[data-mode="code"] .code-pane {
+        display: grid;
+        gap: 14px;
+      }
+
+      .login-panel[data-mode="code"] .password-pane {
+        display: none;
+      }
+
+      .code-send {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        height: 34px;
+        padding: 0 13px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--soft);
+        color: var(--ink);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        transform: translateY(-50%);
+      }
+
+      .code-send:disabled {
+        color: var(--ink-3);
+        cursor: default;
+      }
+
+      .form-error {
+        margin-top: 12px;
+        padding: 10px 13px;
+        border-radius: 10px;
+        background: #fcecec;
+        color: #c65757;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+
+      .demo-hint {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 14px;
+        color: var(--ink-3);
+        font-size: 13px;
+      }
+
+      .demo-hint b {
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      .demo-fill {
+        margin-left: 2px;
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        color: var(--ink-2);
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12.5px;
+      }
+
+      .demo-fill:hover {
+        background: var(--soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="login-panel" id="login-panel" data-mode="password">
+      <p class="space-label">选择登录空间</p>
+      <div class="space-switch" role="group" aria-label="登录空间">
+        <button class="space-option is-active" type="button" data-space="enterprise">
+          <span class="space-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <rect x="9" y="8" width="6" height="11" rx="1"></rect>
+              <path d="M9 11h6M9 14h6M9 17h6"></path>
+            </svg>
+          </span>
+          企业版
+        </button>
+        <button class="space-option" type="button" data-space="personal">
+          <span class="space-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+          </span>
+          个人版
+        </button>
+      </div>
+
+      <h1 class="welcome">欢迎使用 <strong>OmniX</strong></h1>
+      <p class="welcome-sub">开启您的 AI 智能体协作之旅，让工作从执行走向智能</p>
+
+      <div class="login-tabs" role="tablist" aria-label="登录方式">
+        <button class="login-tab is-active" type="button" role="tab" data-mode="password" aria-selected="true">
+          账号登录
+        </button>
+        <button class="login-tab" type="button" role="tab" data-mode="code" aria-selected="false">
+          验证码登录
+        </button>
+      </div>
+
+      <form class="login-form" id="login-form" novalidate>
+        <div class="password-pane">
+          <div class="field">
+            <input type="text" id="login-account" placeholder="输入账号" autocomplete="username" aria-label="账号" />
+          </div>
+          <div class="field field-password">
+            <input
+              type="password"
+              id="login-password"
+              placeholder="输入密码"
+              autocomplete="current-password"
+              aria-label="密码"
+            />
+            <button class="field-toggle" type="button" id="toggle-password" aria-label="显示密码">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="code-pane">
+          <div class="field">
+            <input type="tel" id="login-phone" placeholder="输入手机号" autocomplete="tel" aria-label="手机号" />
+          </div>
+          <div class="field">
+            <input type="text" id="login-code" placeholder="输入验证码" inputmode="numeric" aria-label="验证码" />
+            <button class="code-send" type="button" id="code-send">获取验证码</button>
+          </div>
+        </div>
+
+        <button class="submit-btn" type="submit">登录企业工作台</button>
+
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+
+        <p class="demo-hint">
+          演示账号 <b>123456</b> / 密码 <b>Aa123456</b>
+          <button class="demo-fill" type="button" id="demo-fill">一键填入</button>
+        </p>
+
+        <label class="agree-row">
+          <input type="checkbox" id="login-agree" />
+          <span>我已阅读并同意 <a href="./profile_about.html" target="_blank" rel="noopener">服务协议</a> 和 <a href="./profile_about.html" target="_blank" rel="noopener">隐私政策</a></span>
+        </label>
+      </form>
+    </main>
+
+    <script>
+      (function () {
+        var panel = document.getElementById("login-panel");
+        var spaceBtns = document.querySelectorAll(".space-option");
+        var tabs = document.querySelectorAll(".login-tab");
+
+        spaceBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            spaceBtns.forEach(function (b) {
+              b.classList.toggle("is-active", b === btn);
+            });
+            document.querySelector(".submit-btn").textContent =
+              btn.dataset.space === "personal" ? "登录个人空间" : "登录企业工作台";
+          });
+        });
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) {
+              var active = t === tab;
+              t.classList.toggle("is-active", active);
+              t.setAttribute("aria-selected", String(active));
+            });
+            panel.dataset.mode = tab.dataset.mode;
+          });
+        });
+
+        document.getElementById("toggle-password").addEventListener("click", function () {
+          var input = document.getElementById("login-password");
+          var btn = this;
+          var show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+        });
+
+        document.getElementById("code-send").addEventListener("click", function () {
+          var btn = this;
+          var left = 60;
+          btn.disabled = true;
+          btn.textContent = left + "s 后重发";
+          var timer = setInterval(function () {
+            left -= 1;
+            if (left <= 0) {
+              clearInterval(timer);
+              btn.disabled = false;
+              btn.textContent = "获取验证码";
+              return;
+            }
+            btn.textContent = left + "s 后重发";
+          }, 1000);
+        });
+
+        var DEMO = { account: "123456", password: "Aa123456", code: "888888" };
+        var errorEl = document.getElementById("login-error");
+
+        function showError(msg) {
+          errorEl.textContent = msg;
+          errorEl.hidden = false;
+        }
+
+        function clearError() {
+          errorEl.hidden = true;
+        }
+
+        document.getElementById("demo-fill").addEventListener("click", function () {
+          document.getElementById("login-account").value = DEMO.account;
+          document.getElementById("login-password").value = DEMO.password;
+          clearError();
+        });
+
+        document.getElementById("login-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          clearError();
+          if (!document.getElementById("login-agree").checked) {
+            var agree = document.querySelector(".agree-row");
+            agree.style.color = "#c65757";
+            setTimeout(function () {
+              agree.style.color = "";
+            }, 1600);
+            showError("请先阅读并同意服务协议和隐私政策");
+            return;
+          }
+          if (panel.dataset.mode === "code") {
+            var phone = document.getElementById("login-phone").value.trim();
+            var code = document.getElementById("login-code").value.trim();
+            if (!phone) return showError("请输入手机号");
+            if (!code) return showError("请输入验证码");
+            if (code !== DEMO.code) return showError("验证码错误，演示验证码为 " + DEMO.code);
+          } else {
+            var account = document.getElementById("login-account").value.trim();
+            var password = document.getElementById("login-password").value;
+            if (!account) return showError("请输入账号");
+            if (!password) return showError("请输入密码");
+            if (account !== DEMO.account || password !== DEMO.password) {
+              return showError("账号或密码错误，请使用页面上提供的演示账号");
+            }
+          }
+          location.href = "./index.html";
+        });
+      })();
+    </script>
+  </body>
+</html>
